@@ -5,12 +5,6 @@ namespace DearNotes.Tests
     public sealed class NoteTests
     {
         [Fact]
-        public void MaxDeskPinnedNotes_AllowsEightNotes()
-        {
-            Assert.Equal(8, Note.MaxDeskPinnedNotes);
-        }
-
-        [Fact]
         public void CreateSnapshot_CopiesValuesAndMetadata()
         {
             var note = new Note

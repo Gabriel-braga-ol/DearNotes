@@ -1,6 +1,6 @@
 # AGENTS.md
 
-O **DearNotes** é um aplicativo de notas para Windows feito em **C# com WPF (.NET 10)**. Ele permite criar, editar, buscar e excluir notas com salvamento automático, além de fixar até oito notas em um painel lateral chamado **Desk**, que pode ser arrastado entre monitores. As notas são compartilhadas entre as janelas em memória e persistidas localmente em um JSON cifrado em `%LocalAppData%\DearNotes`, com a chave protegida pelo DPAPI. O projeto segue uma organização MVVM (Models, ViewModels, Views e Services), sem dependências externas, e é mantido como projeto de aprendizado e portfólio.
+O **DearNotes** é um aplicativo de notas para Windows feito em **C# com WPF (.NET 10)**. Ele permite criar, editar, buscar e excluir notas com salvamento automático, além de fixar notas em um painel lateral chamado **Desk** (o leque mostra oito de cada vez), que pode ser arrastado entre monitores. As notas são compartilhadas entre as janelas em memória e persistidas localmente em um JSON cifrado em `%LocalAppData%\DearNotes`, com a chave protegida pelo DPAPI. O projeto segue uma organização MVVM (Models, ViewModels, Views e Services), sem dependências externas, e é mantido como projeto de aprendizado e portfólio.
 
 ## Antes de cada tarefa
 
@@ -47,7 +47,7 @@ DearNotes/
   AssemblyInfo.cs
   ViewModels/
     MainViewModel.cs        # Seleção, busca, filtro do Desk e ações da janela principal
-    DeskViewModel.cs        # Notas fixadas, criação, leque e estado do Desk
+    DeskViewModel.cs        # Notas fixadas, rolagem do leque, criação e estado do Desk
     RelayCommand.cs         # ICommand usada pelas ações dos ViewModels
     RelayCommand{T}.cs      # ICommand com parâmetro tipado (seletor de cor)
   Fonts/                    # Fontes embutidas como Resource, cada uma com <Família>-OFL.txt
@@ -72,6 +72,7 @@ DearNotes/
       PreviewTextConverter.cs # Prévia do conteúdo em uma única linha
       DeskFilterConverter.cs # Estado dos chips "Todas" e "No Desk"
       TabLabelConverter.cs   # Título em maiúsculas na aba vertical do Desk
+      MoreNotesLabelConverter.cs # Texto do bloco "+N mais" do leque
       ColorMatchConverter.cs # Destaque da cor atual no seletor
     Behaviors/
       OverflowFade.cs        # Esmaecimento da base do texto que passa da área visível
@@ -87,7 +88,7 @@ DearNotes/
     AppLogger.cs            # Registro de falhas inesperadas em arquivo
 DearNotes.Core/
   Models/
-    Note.cs                 # Dados da nota, limite do Desk e notificações
+    Note.cs                 # Dados da nota, fixação no Desk e notificações
     NotePalette.cs          # Paleta de cores das notas (atribuição e seletor)
     NoteDocument.cs         # Representação persistida de uma nota
     NotesDocument.cs        # Documento versionado de notes.json
@@ -104,11 +105,13 @@ DearNotes.Core/
     DeskPositionStore.cs    # Leitura e gravação de desk_position.json
     IDeskPositionStore.cs   # Contrato de persistência da posição do Desk
     DeskGeometry.cs         # Cálculos puros de encaixe, lado e posicionamento
+    DeskNoteWindow.cs       # Janela de oito notas do leque, rolagem e notas restantes
     NotesAutoSaver.cs       # Fila de gravação em segundo plano com snapshots
 DearNotes.Tests/
   TemporaryDirectory.cs     # Pasta temporária descartável para testes de IO
   FixedKeyProvider.cs       # Chave fixa para testes, sem DPAPI
   DeskGeometryTests.cs      # Testes da geometria do Desk e do editor
+  DeskNoteWindowTests.cs    # Limites, rolagem e notas restantes do leque
   NoteStorageTests.cs       # Testes de notes.json, criptografia e backups
   AesGcmNoteEncryptionTests.cs # Testes de AES-GCM, adulteração e chave errada
   DeskPositionStoreTests.cs # Testes de desk_position.json
@@ -117,7 +120,7 @@ DearNotes.Tests/
   NotePaletteTests.cs       # Paleta de cores das notas
   ThemeFontsTests.cs        # Fontes do tema resolvidas a partir dos arquivos embutidos
   MainViewModelTests.cs     # Busca, filtros, fixação, exclusão, fechamento e avisos
-  DeskViewModelTests.cs     # Notas fixadas, criação, abertura e estado do leque
+  DeskViewModelTests.cs     # Notas fixadas, criação, abertura, rolagem e estado do leque
   FakeNotesRepository.cs    # Repositório falso para os testes de ViewModel
   RecordingDialogService.cs # Diálogos falsos para os testes de ViewModel
 ```
@@ -130,7 +133,7 @@ Dados persistidos (nunca versione esses arquivos nem os trate como código):
 - `%LocalAppData%\DearNotes\notes-invalid-<id>.json` — cópia preservada quando o arquivo principal é inválido, mantendo no máximo as **5** mais recentes.
 - `%LocalAppData%\SideNotes\...` — instalação anterior; origem da migração automática, mantida como cópia de segurança.
 
-Limites conhecidos: no máximo **8 notas fixadas** no Desk, **5 cópias inválidas** preservadas e autosave **1 segundo após a última alteração**. A gravação ocorre em segundo plano, com apenas o snapshot mais recente pendente, e novas tentativas em intervalos crescentes (até 30 s) quando falha.
+Limites conhecidos: o leque do Desk mostra no máximo **8 notas** de cada vez (não há limite de notas fixadas), **5 cópias inválidas** preservadas e autosave **1 segundo após a última alteração**. A gravação ocorre em segundo plano, com apenas o snapshot mais recente pendente, e novas tentativas em intervalos crescentes (até 30 s) quando falha.
 
 ## Regras de arquitetura
 
@@ -149,11 +152,12 @@ Limites conhecidos: no máximo **8 notas fixadas** no Desk, **5 cópias inválid
 - **Envelope versionado:** mudanças no envelope exigem incremento de `ProtectedNotesFile.CurrentFormatVersion`, migração dos arquivos existentes (incluindo os cifrados), testes com o formato anterior e atualização do README. O `SchemaVersion` interno continua versionando o documento de notas.
 - **`Note` é compartilhada por referência:** os objetos são os mesmos entre MainWindow e Desk. Não clone notas para editar; alterações disparam `PropertyChanged` e o autosave.
 - **Geometria testável:** cálculos de encaixe, lado, posição normalizada, disposição do leque (aba visível, comprimento do rótulo da aba e escolha do tamanho da fonte dele, deslize da carta, escolha da carta pela posição do ponteiro e posição do botão **+**) e centralização do editor ficam em `DeskGeometry`, sem depender de janelas. Não duplique essa matemática no code-behind.
-- **Layout do Desk:** o estado de posicionamento (monitor atual, lado, largura e posição vertical), o encaixe, o passo e a altura disponível das cartas do leque e a posição da faixa de pílulas e do botão **+** ficam em `DeskLayoutService`. O Desk encosta na borda lateral (`DeskGeometry.SideMargin`) e mantém folga vertical (`ScreenMargin`). O code-behind da janela apenas encaminha eventos para esse serviço.
+- **Layout do Desk:** o estado de posicionamento (monitor atual, lado, largura e posição vertical), o encaixe, o passo e a altura disponível das cartas do leque e a posição da faixa de pílulas e do rodapé do leque (`DeskFooter`, com o botão **+** encostado na borda e o bloco **+N mais** do lado de dentro) ficam em `DeskLayoutService`. O Desk encosta na borda lateral (`DeskGeometry.SideMargin`) e mantém folga vertical (`ScreenMargin`). O code-behind da janela apenas encaminha eventos para esse serviço.
 - **Arraste do Desk:** o botão direito arrasta a partir de qualquer parte do Desk (a raiz da janela), já que a faixa de pílulas some quando o leque abre. `DeskDragController` conduz a captura do mouse, o deslocamento do baralho e a troca de monitor. A janela apenas conecta os eventos e mantém o estado visual.
-- **Animação do Desk:** `DeskFanAnimator` concentra a abertura e o recolhimento do leque, a entrada das telhas com 45 ms de intervalo, o deslize da carta escolhida (pelo ponteiro, conforme a geometria fixa das abas e nunca pelo `IsMouseOver` das cartas, que se movem; ou pelo foco do teclado; liberado só depois que as telhas assentam), as transições das cartas, do baralho e do botão **+**, a largura da janela e o atraso de recolhimento. A janela não deve duplicar esses estados nem animar as cartas diretamente. Como o Desk é uma janela em camadas (`AllowsTransparency`), o Windows mostra o último quadro desenhado logo após um redimensionamento: a largura só muda com o baralho e as cartas transparentes (o baralho some antes de a janela alargar e reaparece depois de ela encolher), senão as pílulas aparecem deslocadas por um instante.
-- **Acessibilidade do Desk:** `DeskKeyboardNavigator` concentra os atalhos e a navegação por teclado. O baralho e as cartas do leque devem ser focáveis, responder a Enter/Espaço e Escape, percorrer as notas com Tab e as setas e mostrar o foco atual; `AutomationProperties` descrevem as ações para leitores de tela.
-- **Criação pelo Desk:** o botão **+** do Desk usa `CreateNoteCommand` do `DeskViewModel`, que cria a nota já fixada, respeita `Note.MaxDeskPinnedNotes`, avisa pelo `IDialogService` quando o limite é atingido e abre o editor. A View apenas faz o binding do comando.
+- **Animação do Desk:** `DeskFanAnimator` concentra a abertura e o recolhimento do leque, a entrada das telhas com 45 ms de intervalo, o deslize da carta escolhida (pelo ponteiro, conforme a geometria fixa das abas e nunca pelo `IsMouseOver` das cartas, que se movem; ou pelo foco do teclado; liberado só depois que as telhas assentam), as transições das cartas, do baralho e do rodapé (botão **+** e bloco **+N mais**), a largura da janela e o atraso de recolhimento. A janela não deve duplicar esses estados nem animar as cartas diretamente. Como o Desk é uma janela em camadas (`AllowsTransparency`), o Windows mostra o último quadro desenhado logo após um redimensionamento: a largura só muda com o baralho e as cartas transparentes (o baralho some antes de a janela alargar e reaparece depois de ela encolher), senão as pílulas aparecem deslocadas por um instante.
+- **Acessibilidade do Desk:** `DeskKeyboardNavigator` concentra os atalhos e a navegação por teclado. O baralho e as cartas do leque devem ser focáveis, responder a Enter/Espaço e Escape, percorrer as notas com Tab e as setas (que rolam o leque nas pontas e, depois da última nota fixada, voltam à primeira) e mostrar o foco atual; `AutomationProperties` descrevem as ações para leitores de tela.
+- **Criação pelo Desk:** o botão **+** do Desk usa `CreateNoteCommand` do `DeskViewModel`, que cria a nota já fixada, rola o leque até ela e abre o editor. A View apenas faz o binding do comando.
+- **Notas além do leque:** fixar notas não tem limite; o leque mostra no máximo `DeskNoteWindow.MaxVisibleNotes` (8) de cada vez. As regras da janela de notas (limites da rolagem, notas restantes e avanço por página com volta ao início) ficam em `DeskNoteWindow`, no Core, e o estado (`FirstVisibleDeskNoteIndex`) fica no `DeskViewModel`. Ele expõe três visões sobre a mesma coleção do repositório, sem copiar notas: `DeskNotes` (todas as fixadas), `VisibleDeskNotes` (as cartas do leque) e `DeckPreviewNotes` (as oito primeiras, das pílulas), e só renova uma visão quando o conteúdo dela muda, para não recriar as cartas a cada nota solta criada. O leque sempre abre pelas primeiras notas. O bloco **+N mais** usa `ShowMoreDeskNotesCommand`; a roda do mouse e o teclado chamam `ScrollDeskNotes`/`ScrollDeskNotesTo`. Quando o leque rola, as cartas são recriadas no lugar e `DeskFanAnimator.HandleVisibleNotesChanged` refaz a carta escolhida pelo ponteiro ou pelo foco.
 - **Win32 isolado:** chamadas nativas ficam em `DeskScreenService`, atrás de `IScreenService`, e em `WindowFrameService`, que ajusta a moldura personalizada da janela principal. Code-behind não deve importar `user32.dll` diretamente. Verifique o retorno das APIs, valide identificadores de janela e use `TryMoveWindow`/`TrySetWindowBounds` para posicionamento; falhas esperadas são registradas em log de depuração e não devem derrubar o aplicativo. Callbacks nativos não podem lançar exceções.
 - **Moldura da janela principal:** a barra nativa é substituída por `WindowChrome` no XAML; o arraste, a maximização e o menu do sistema continuam funcionando. `WindowFrameService` aplica os cantos arredondados do DWM quando disponíveis e limita a janela maximizada à área útil do monitor em `WM_GETMINMAXINFO`, para não cobrir a barra de tarefas. Em versões anteriores do Windows, a falha do DWM degrada para cantos retos sem encerrar o aplicativo. Os botões minimizar, maximizar e fechar são comportamento visual da View; as demais ações continuam em `ICommand`.
 - **Cor da nota:** as cores disponíveis vêm de `NotePalette`, no Core, usada pelo `NotesRepository` na criação e exposta pelos dois ViewModels (`NoteColors`). Os editores usam o estilo `NoteColorPickerStyle` (`Themes/NoteColorPicker.xaml`): cada amostra é um botão que executa `ChangeNoteColorCommand`, e o ViewModel só aceita cores da paleta. Não ligue o seletor a `Note.Color` por `SelectedItem` em duas vias, que pode gravar `null` quando a cor da nota não está na paleta, e não duplique a paleta em Views ou ViewModels.

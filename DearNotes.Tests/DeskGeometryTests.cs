@@ -1,5 +1,4 @@
 using System.Windows;
-using DearNotes.Models;
 using DearNotes.Services;
 
 namespace DearNotes.Tests
@@ -503,17 +502,17 @@ namespace DearNotes.Tests
             const double availableHeight = 620 - DeskGeometry.AddButtonReserve;
 
             double step = DeskGeometry.ComputeFanStep(
-                Note.MaxDeskPinnedNotes,
+                DeskNoteWindow.MaxVisibleNotes,
                 DeskGeometry.FanCardHeight,
                 availableHeight,
                 DeskGeometry.FanStep);
 
             double stackHeight =
-                DeskGeometry.FanCardHeight + (Note.MaxDeskPinnedNotes - 1) * step;
+                DeskGeometry.FanCardHeight + (DeskNoteWindow.MaxVisibleNotes - 1) * step;
 
             double labelLength = DeskGeometry.ComputeTabLabelLength(
                 index: 0,
-                Note.MaxDeskPinnedNotes,
+                DeskNoteWindow.MaxVisibleNotes,
                 step,
                 DeskGeometry.FanCardHeight);
 

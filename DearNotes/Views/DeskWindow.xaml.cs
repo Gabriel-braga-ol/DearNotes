@@ -57,7 +57,9 @@ namespace DearNotes.Views
                 this,
                 TabDeck,
                 FanCards,
+                DeskFooter,
                 AddNoteButton,
+                MoreNotesButton,
                 screenService,
                 positionStore,
                 Height);
@@ -75,7 +77,7 @@ namespace DearNotes.Views
                 viewModel,
                 TabDeck,
                 FanCards,
-                AddNoteButton,
+                DeskFooter,
                 SetDeskWidth,
                 IsPointerInsideDesk,
                 IsDragActive,
@@ -100,6 +102,8 @@ namespace DearNotes.Views
             DeskRoot.MouseMove += (_, e) =>
                 fanAnimator.HandlePointerMove(e.GetPosition(FanCards));
 
+            DeskRoot.MouseWheel += DeskRoot_MouseWheel;
+
             MouseEnter += (_, _) => fanAnimator.HandleMouseEnter();
             MouseLeave += (_, _) => fanAnimator.HandleMouseLeave();
 
@@ -107,7 +111,7 @@ namespace DearNotes.Views
 
             screenChangeTimer.Tick += ScreenChangeTimer_Tick;
 
-            viewModel.DeskNotes.CollectionChanged += DeskNotes_CollectionChanged;
+            viewModel.VisibleDeskNotes.CollectionChanged += VisibleDeskNotes_CollectionChanged;
 
             viewModel.PropertyChanged += ViewModel_PropertyChanged;
         }
@@ -129,7 +133,7 @@ namespace DearNotes.Views
             layout.UpdateSideLayout(viewModel.IsOnRight);
             layout.SnapToEdge(viewModel.IsOnRight, position.VerticalPosition);
 
-            fanAnimator.SyncAddButton();
+            fanAnimator.SyncFooter();
         }
 
         private void DeskHandle_MouseLeftButtonDown(
@@ -151,7 +155,7 @@ namespace DearNotes.Views
 
             fanAnimator.Detach();
 
-            viewModel.DeskNotes.CollectionChanged -= DeskNotes_CollectionChanged;
+            viewModel.VisibleDeskNotes.CollectionChanged -= VisibleDeskNotes_CollectionChanged;
             viewModel.PropertyChanged -= ViewModel_PropertyChanged;
 
             CloseEditorWindow();
@@ -213,15 +217,29 @@ namespace DearNotes.Views
             keyboardNavigator.HandleNoteKeyDown(sender, e);
         }
 
-        private void DeskNotes_CollectionChanged(
+        private void VisibleDeskNotes_CollectionChanged(
             object? sender, NotifyCollectionChangedEventArgs e)
         {
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 layout.PositionNoteCards(viewModel.IsOnRight);
 
-                if (!viewModel.IsExpanded) fanAnimator.SyncAddButton();
+                if (!viewModel.IsExpanded) fanAnimator.SyncFooter();
             }));
+
+            // As cartas recriadas só existem depois do layout.
+            Dispatcher.BeginInvoke(
+                DispatcherPriority.Loaded,
+                new Action(fanAnimator.HandleVisibleNotesChanged));
+        }
+
+        private void DeskRoot_MouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (!viewModel.IsExpanded || dragController.IsDragging) return;
+
+            int delta = e.Delta > 0 ? -1 : 1;
+
+            e.Handled = viewModel.ScrollDeskNotes(delta);
         }
 
         private void SetDeskWidth(double width)

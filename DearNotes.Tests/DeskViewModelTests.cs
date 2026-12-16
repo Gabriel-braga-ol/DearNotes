@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using System.Linq;
 using DearNotes.Models;
+using DearNotes.Services;
 using DearNotes.ViewModels;
 
 namespace DearNotes.Tests
@@ -87,7 +90,7 @@ namespace DearNotes.Tests
         }
 
         [Fact]
-        public void CreateNote_WhenBelowLimit_AddsPinnedNoteAndOpensIt()
+        public void CreateNote_WhenDeskIsEmpty_AddsPinnedNoteAndOpensIt()
         {
             var repository = new FakeNotesRepository();
             var dialogs = new RecordingDialogService();
@@ -106,28 +109,182 @@ namespace DearNotes.Tests
         }
 
         [Fact]
-        public void CreateNote_WhenLimitIsReached_ShowsWarningAndDoesNotAddNote()
+        public void CreateNote_WhenFanIsFull_AddsPinnedNoteAndScrollsToIt()
         {
             var repository = new FakeNotesRepository();
             var dialogs = new RecordingDialogService();
 
-            for (int i = 0; i < Note.MaxDeskPinnedNotes; i++)
-            {
-                repository.Notes.Add(
-                    CreateNote($"Fixada {i + 1}", isPinned: true));
-            }
+            AddPinnedNotes(repository, DeskNoteWindow.MaxVisibleNotes);
 
             using var viewModel = CreateViewModel(repository, dialogs);
 
             viewModel.CreateNoteCommand.Execute(null);
 
-            Assert.Equal(
-                Note.MaxDeskPinnedNotes,
-                repository.Notes.Count);
+            Note created = repository.Notes[^1];
 
-            Assert.Single(dialogs.Information);
-            Assert.Null(viewModel.OpenedNote);
-            Assert.Equal(0, repository.SavePendingChangesCalls);
+            Assert.Equal(DeskNoteWindow.MaxVisibleNotes + 1, repository.Notes.Count);
+            Assert.True(created.IsPinnedToDesk);
+            Assert.Contains(created, VisibleNotes(viewModel));
+            Assert.Equal(1, viewModel.FirstVisibleDeskNoteIndex);
+            Assert.Same(created, viewModel.OpenedNote);
+            Assert.Empty(dialogs.Information);
+        }
+
+        [Fact]
+        public void VisibleDeskNotes_WithMoreThanEightPinned_ShowsFirstEightAndCountsTheRest()
+        {
+            var repository = new FakeNotesRepository();
+
+            AddPinnedNotes(repository, 11);
+
+            using var viewModel = CreateViewModel(repository);
+
+            Assert.Equal(
+                repository.Notes.Take(DeskNoteWindow.MaxVisibleNotes),
+                VisibleNotes(viewModel));
+            Assert.Equal(3, viewModel.HiddenDeskNotesCount);
+            Assert.Equal(3, viewModel.DeskNotesAfterWindowCount);
+            Assert.True(viewModel.HasHiddenDeskNotes);
+        }
+
+        [Fact]
+        public void VisibleDeskNotes_WithEightPinned_HasNoHiddenNotes()
+        {
+            var repository = new FakeNotesRepository();
+
+            AddPinnedNotes(repository, DeskNoteWindow.MaxVisibleNotes);
+
+            using var viewModel = CreateViewModel(repository);
+
+            Assert.Equal(DeskNoteWindow.MaxVisibleNotes, VisibleNotes(viewModel).Count);
+            Assert.False(viewModel.HasHiddenDeskNotes);
+        }
+
+        [Fact]
+        public void ScrollDeskNotes_PastTheEnd_StopsWithFullWindow()
+        {
+            var repository = new FakeNotesRepository();
+
+            AddPinnedNotes(repository, 10);
+
+            using var viewModel = CreateViewModel(repository);
+
+            Assert.True(viewModel.ScrollDeskNotes(5));
+            Assert.Equal(2, viewModel.FirstVisibleDeskNoteIndex);
+            Assert.Equal(repository.Notes.Skip(2), VisibleNotes(viewModel));
+            Assert.Equal(0, viewModel.DeskNotesAfterWindowCount);
+            Assert.False(viewModel.ScrollDeskNotes(1));
+        }
+
+        [Fact]
+        public void ScrollDeskNotes_KeepsDeckPreviewOnFirstNotes()
+        {
+            var repository = new FakeNotesRepository();
+
+            AddPinnedNotes(repository, 10);
+
+            using var viewModel = CreateViewModel(repository);
+
+            viewModel.ScrollDeskNotes(2);
+
+            Assert.Equal(
+                repository.Notes.Take(DeskNoteWindow.MaxVisibleNotes),
+                viewModel.DeckPreviewNotes.Cast<Note>());
+        }
+
+        [Fact]
+        public void ShowMoreDeskNotesCommand_AdvancesByPageAndWrapsToStart()
+        {
+            var repository = new FakeNotesRepository();
+
+            AddPinnedNotes(repository, 20);
+
+            using var viewModel = CreateViewModel(repository);
+
+            viewModel.ShowMoreDeskNotesCommand.Execute(null);
+            Assert.Equal(8, viewModel.FirstVisibleDeskNoteIndex);
+
+            viewModel.ShowMoreDeskNotesCommand.Execute(null);
+            Assert.Equal(12, viewModel.FirstVisibleDeskNoteIndex);
+
+            viewModel.ShowMoreDeskNotesCommand.Execute(null);
+            Assert.Equal(0, viewModel.FirstVisibleDeskNoteIndex);
+        }
+
+        [Fact]
+        public void SetExpanded_WhenOpeningFan_StartsFromFirstNote()
+        {
+            var repository = new FakeNotesRepository();
+
+            AddPinnedNotes(repository, 12);
+
+            using var viewModel = CreateViewModel(repository);
+
+            viewModel.SetExpanded(true);
+            viewModel.ScrollDeskNotes(3);
+            viewModel.SetExpanded(false);
+            viewModel.SetExpanded(true);
+
+            Assert.Equal(0, viewModel.FirstVisibleDeskNoteIndex);
+        }
+
+        [Fact]
+        public void SetExpanded_WhenAlreadyOpen_KeepsScrollPosition()
+        {
+            var repository = new FakeNotesRepository();
+
+            AddPinnedNotes(repository, 12);
+
+            using var viewModel = CreateViewModel(repository);
+
+            viewModel.SetExpanded(true);
+            viewModel.ScrollDeskNotes(3);
+            viewModel.SetExpanded(true);
+
+            Assert.Equal(3, viewModel.FirstVisibleDeskNoteIndex);
+        }
+
+        [Fact]
+        public void NoteChanged_WhenScrolledNoteIsUnpinned_KeepsWindowFull()
+        {
+            var repository = new FakeNotesRepository();
+
+            AddPinnedNotes(repository, 10);
+
+            using var viewModel = CreateViewModel(repository);
+
+            viewModel.ScrollDeskNotes(2);
+
+            Note unpinned = repository.Notes[^1];
+            unpinned.IsPinnedToDesk = false;
+
+            repository.ReportNoteChanged(
+                unpinned,
+                nameof(Note.IsPinnedToDesk));
+
+            Assert.Equal(1, viewModel.FirstVisibleDeskNoteIndex);
+            Assert.Equal(DeskNoteWindow.MaxVisibleNotes, VisibleNotes(viewModel).Count);
+            Assert.DoesNotContain(unpinned, VisibleNotes(viewModel));
+            Assert.Equal(1, viewModel.HiddenDeskNotesCount);
+        }
+
+        [Fact]
+        public void NotesCollectionChanged_WhenUnpinnedNoteIsAdded_KeepsWindow()
+        {
+            var repository = new FakeNotesRepository();
+
+            AddPinnedNotes(repository, 10);
+
+            using var viewModel = CreateViewModel(repository);
+
+            viewModel.ScrollDeskNotes(2);
+
+            repository.Notes.Insert(0, CreateNote("Solta", isPinned: false));
+
+            Assert.Equal(2, viewModel.FirstVisibleDeskNoteIndex);
+            Assert.Equal(
+                repository.Notes.Skip(3),
+                VisibleNotes(viewModel));
         }
 
         [Fact]
@@ -164,6 +321,22 @@ namespace DearNotes.Tests
             viewModel.ChangeNoteColorCommand.Execute(NotePalette.Colors[3]);
 
             Assert.Equal(originalColor, note.Color);
+        }
+
+        private static void AddPinnedNotes(
+            FakeNotesRepository repository,
+            int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                repository.Notes.Add(
+                    CreateNote($"Fixada {i + 1}", isPinned: true));
+            }
+        }
+
+        private static List<Note> VisibleNotes(DeskViewModel viewModel)
+        {
+            return viewModel.VisibleDeskNotes.Cast<Note>().ToList();
         }
 
         private static DeskViewModel CreateViewModel(

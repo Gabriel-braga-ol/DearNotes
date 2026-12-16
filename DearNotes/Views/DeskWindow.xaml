@@ -23,6 +23,8 @@ TextOptions.TextRenderingMode="Grayscale"
 
     <Window.Resources>
         <converters:TabLabelConverter x:Key="TabLabel"/>
+        <converters:MoreNotesLabelConverter x:Key="MoreNotesLabel"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibility"/>
     </Window.Resources>
 
     <!-- O fundo transparente ainda recebe o mouse: a faixa inteira funciona
@@ -32,8 +34,9 @@ TextOptions.TextRenderingMode="Grayscale"
           KeyboardNavigation.TabNavigation="Cycle">
 
         <!-- Leque: cartas sobrepostas como telhas; em repouso só a aba fica visível. -->
+        <!-- O leque mostra até oito notas de cada vez; as demais ficam no bloco "+N mais". -->
         <ItemsControl x:Name="FanCards"
-                      ItemsSource="{Binding DeskNotes}"
+                      ItemsSource="{Binding VisibleDeskNotes}"
                       Visibility="Collapsed"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch"
@@ -241,88 +244,174 @@ TextOptions.TextRenderingMode="Grayscale"
                     </Style>
                 </Border.Style>
 
-                <ItemsControl x:Name="NoteTabs"
-                              ItemsSource="{Binding DeskNotes}"
-                              Focusable="False"
-                              IsHitTestVisible="False">
+                <StackPanel IsHitTestVisible="False">
 
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Width="6"
-                                    Height="20"
-                                    Margin="0,2"
-                                    Background="{Binding Color}"
-                                    CornerRadius="3"
-                                    BorderBrush="{StaticResource DeskPillBorderBrush}"
-                                    BorderThickness="1"/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                    <ItemsControl x:Name="NoteTabs"
+                                  ItemsSource="{Binding DeckPreviewNotes}"
+                                  Focusable="False">
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="6"
+                                        Height="20"
+                                        Margin="0,2"
+                                        Background="{Binding Color}"
+                                        CornerRadius="3"
+                                        BorderBrush="{StaticResource DeskPillBorderBrush}"
+                                        BorderThickness="1"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Quantas notas fixadas não têm pílula no baralho. -->
+                    <TextBlock Text="{Binding HiddenDeskNotesCount, StringFormat='+{0}'}"
+                               Visibility="{Binding HasHiddenDeskNotes,
+                                                    Converter={StaticResource BooleanToVisibility}}"
+                               Margin="0,3,0,1"
+                               HorizontalAlignment="Center"
+                               FontSize="{StaticResource DeskHiddenCountFontSize}"
+                               FontWeight="{StaticResource CapsLabelFontWeight}"
+                               Foreground="{StaticResource DeskAddGlyphBrush}"/>
+                </StackPanel>
             </Border>
         </Grid>
 
-        <!-- Nova nota fixada no Desk, logo abaixo do baralho aberto. -->
-        <Button x:Name="AddNoteButton"
-                Width="26"
-                Height="26"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Top"
-                Visibility="Collapsed"
-                Background="{StaticResource DeskAddBackgroundBrush}"
-                BorderBrush="{StaticResource DeskAddBorderBrush}"
-                Cursor="Hand"
-                FocusVisualStyle="{x:Null}"
-                KeyboardNavigation.TabIndex="2"
-                Command="{Binding CreateNoteCommand}"
-                ToolTip="Nova nota no Desk"
-                AutomationProperties.Name="Criar nota no Desk"
-                AutomationProperties.HelpText="Cria uma nota fixada e abre o editor.">
+        <!--
+            Rodapé do leque, logo abaixo da última carta: o botão de nova nota,
+            encostado no lado da borda, e o bloco das notas restantes.
+            O DeskLayoutService escolhe o lado em que os dois se encaixam.
+        -->
+        <DockPanel x:Name="DeskFooter"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Top"
+                   LastChildFill="False"
+                   Visibility="Collapsed">
 
-            <Button.Template>
-                <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <Grid.Effect>
-                            <DropShadowEffect Color="{StaticResource ShadowColor}"
-                                              Direction="270"
-                                              BlurRadius="8"
-                                              ShadowDepth="1"
-                                              Opacity="0.18"/>
-                        </Grid.Effect>
+            <Button x:Name="AddNoteButton"
+                    Width="26"
+                    Height="26"
+                    DockPanel.Dock="Right"
+                    Background="{StaticResource DeskAddBackgroundBrush}"
+                    BorderBrush="{StaticResource DeskAddBorderBrush}"
+                    Cursor="Hand"
+                    FocusVisualStyle="{x:Null}"
+                    KeyboardNavigation.TabIndex="2"
+                    Command="{Binding CreateNoteCommand}"
+                    ToolTip="Nova nota no Desk"
+                    AutomationProperties.Name="Criar nota no Desk"
+                    AutomationProperties.HelpText="Cria uma nota fixada e abre o editor.">
 
-                        <Ellipse x:Name="AddCircle"
-                                 Fill="{TemplateBinding Background}"
-                                 Stroke="{TemplateBinding BorderBrush}"
-                                 StrokeThickness="1"/>
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Grid.Effect>
+                                <DropShadowEffect Color="{StaticResource ShadowColor}"
+                                                  Direction="270"
+                                                  BlurRadius="8"
+                                                  ShadowDepth="1"
+                                                  Opacity="0.18"/>
+                            </Grid.Effect>
 
-                        <ContentPresenter HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"/>
-                    </Grid>
+                            <Ellipse x:Name="AddCircle"
+                                     Fill="{TemplateBinding Background}"
+                                     Stroke="{TemplateBinding BorderBrush}"
+                                     StrokeThickness="1"/>
 
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="AddCircle"
-                                    Property="Fill"
-                                    Value="{StaticResource DeskAddHoverBackgroundBrush}"/>
-                        </Trigger>
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Grid>
 
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="AddCircle"
-                                    Property="Stroke"
-                                    Value="{StaticResource NoteCardFocusBorderBrush}"/>
-                            <Setter TargetName="AddCircle"
-                                    Property="StrokeThickness"
-                                    Value="2"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Button.Template>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="AddCircle"
+                                        Property="Fill"
+                                        Value="{StaticResource DeskAddHoverBackgroundBrush}"/>
+                            </Trigger>
 
-            <TextBlock Text="+"
-                       Margin="0,-2,0,0"
-                       FontSize="{StaticResource DeskAddGlyphFontSize}"
-                       FontWeight="{StaticResource ButtonFontWeight}"
-                       Foreground="{StaticResource DeskAddGlyphBrush}"
-                       IsHitTestVisible="False"/>
-        </Button>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="AddCircle"
+                                        Property="Stroke"
+                                        Value="{StaticResource NoteCardFocusBorderBrush}"/>
+                                <Setter TargetName="AddCircle"
+                                        Property="StrokeThickness"
+                                        Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+
+                <TextBlock Text="+"
+                           Margin="0,-2,0,0"
+                           FontSize="{StaticResource DeskAddGlyphFontSize}"
+                           FontWeight="{StaticResource ButtonFontWeight}"
+                           Foreground="{StaticResource DeskAddGlyphBrush}"
+                           IsHitTestVisible="False"/>
+            </Button>
+
+            <Button x:Name="MoreNotesButton"
+                    Height="26"
+                    Margin="8,0"
+                    Padding="11,0"
+                    DockPanel.Dock="Right"
+                    Visibility="{Binding HasHiddenDeskNotes,
+                                         Converter={StaticResource BooleanToVisibility}}"
+                    Background="{StaticResource DeskAddBackgroundBrush}"
+                    BorderBrush="{StaticResource DeskAddBorderBrush}"
+                    Cursor="Hand"
+                    FocusVisualStyle="{x:Null}"
+                    KeyboardNavigation.TabIndex="3"
+                    Command="{Binding ShowMoreDeskNotesCommand}"
+                    Content="{Binding DeskNotesAfterWindowCount,
+                                      Converter={StaticResource MoreNotesLabel}}"
+                    ToolTip="Mostrar as outras notas fixadas"
+                    AutomationProperties.Name="{Binding Content,
+                                                        RelativeSource={RelativeSource Self}}"
+                    AutomationProperties.HelpText="Mostra as próximas notas fixadas no leque. A roda do mouse também rola as notas.">
+
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="MorePill"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="13"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1">
+
+                            <Border.Effect>
+                                <DropShadowEffect Color="{StaticResource ShadowColor}"
+                                                  Direction="270"
+                                                  BlurRadius="8"
+                                                  ShadowDepth="1"
+                                                  Opacity="0.18"/>
+                            </Border.Effect>
+
+                            <TextBlock Text="{Binding Content,
+                                              RelativeSource={RelativeSource TemplatedParent}}"
+                                       VerticalAlignment="Center"
+                                       FontSize="{StaticResource DeskMoreNotesFontSize}"
+                                       FontWeight="{StaticResource ButtonFontWeight}"
+                                       Foreground="{StaticResource DeskAddGlyphBrush}"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="MorePill"
+                                        Property="Background"
+                                        Value="{StaticResource DeskAddHoverBackgroundBrush}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="MorePill"
+                                        Property="BorderBrush"
+                                        Value="{StaticResource NoteCardFocusBorderBrush}"/>
+                                <Setter TargetName="MorePill"
+                                        Property="BorderThickness"
+                                        Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </DockPanel>
     </Grid>
 </Window>

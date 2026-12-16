@@ -5,8 +5,6 @@ namespace DearNotes.Models
 {
     public class Note : INotifyPropertyChanged
     {
-        public const int MaxDeskPinnedNotes = 8;
-
         private string title = string.Empty;
         private string content = string.Empty;
         private string color = NotePalette.DefaultColor;

@@ -14,7 +14,8 @@ namespace DearNotes.Views
     /// <summary>
     /// Conduz a abertura e o recolhimento do leque, o escalonamento das
     /// cartas, o deslize da carta escolhida, as transições do baralho e do
-    /// botão de nova nota e o atraso de recolhimento.
+    /// rodapé (botão de nova nota e bloco das notas restantes) e o atraso de
+    /// recolhimento.
     /// </summary>
     internal sealed class DeskFanAnimator
     {
@@ -62,7 +63,7 @@ namespace DearNotes.Views
 
         private readonly ItemsControl fanCards;
 
-        private readonly FrameworkElement addNoteButton;
+        private readonly FrameworkElement deskFooter;
 
         private readonly Action<double> setDeskWidth;
 
@@ -100,7 +101,7 @@ namespace DearNotes.Views
             DeskViewModel viewModel,
             FrameworkElement deskHandle,
             ItemsControl fanCards,
-            FrameworkElement addNoteButton,
+            FrameworkElement deskFooter,
             Action<double> setDeskWidth,
             Func<bool> isPointerInsideDesk,
             Func<bool> isDragging,
@@ -109,7 +110,7 @@ namespace DearNotes.Views
             this.viewModel = viewModel;
             this.deskHandle = deskHandle;
             this.fanCards = fanCards;
-            this.addNoteButton = addNoteButton;
+            this.deskFooter = deskFooter;
             this.setDeskWidth = setDeskWidth;
             this.isPointerInsideDesk = isPointerInsideDesk;
             this.isDragging = isDragging;
@@ -201,26 +202,27 @@ namespace DearNotes.Views
             deskHandle.Visibility = Visibility.Visible;
             deskHandle.IsHitTestVisible = true;
 
-            SyncAddButton();
+            SyncFooter();
 
             setDeskWidth(DeskGeometry.CollapsedWidth);
         }
 
         /// <summary>
-        /// Mostra o botão de nova nota com o leque aberto ou quando ainda não
-        /// há notas fixadas, já que nesse caso não há baralho para abrir.
+        /// Mostra o rodapé com o botão de nova nota com o leque aberto ou
+        /// quando ainda não há notas fixadas, já que nesse caso não há baralho
+        /// para abrir.
         /// </summary>
-        public void SyncAddButton()
+        public void SyncFooter()
         {
             bool visible = viewModel.IsExpanded || viewModel.DeskNotes.IsEmpty;
 
-            addNoteButton.BeginAnimation(UIElement.OpacityProperty, null);
-            addNoteButton.Opacity = 1;
-            addNoteButton.Visibility = visible
+            deskFooter.BeginAnimation(UIElement.OpacityProperty, null);
+            deskFooter.Opacity = 1;
+            deskFooter.Visibility = visible
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
-            ResetTranslate(GetTranslate(addNoteButton));
+            ResetTranslate(GetTranslate(deskFooter));
         }
 
         /// <summary>
@@ -232,6 +234,28 @@ namespace DearNotes.Views
             if (!CanChooseCard()) return;
 
             ChooseCard(findChosenCard(pointerPosition, chosenIndex));
+        }
+
+        /// <summary>
+        /// O leque rolou ou trocou de notas e as cartas foram recriadas no
+        /// lugar, sem deslize: a carta escolhida é refeita pela posição do
+        /// ponteiro, ou depois pelo foco do teclado.
+        /// </summary>
+        public void HandleVisibleNotesChanged()
+        {
+            chosenIndex = NoCard;
+            slideZIndex = RestingZIndex;
+
+            if (!viewModel.IsExpanded) return;
+
+            // As cartas novas já entram assentadas; a entrada escalonada das
+            // anteriores não tem mais o que liberar.
+            isFanSettling = false;
+
+            if (isPointerInsideDesk())
+            {
+                HandlePointerMove(Mouse.GetPosition(fanCards));
+            }
         }
 
         /// <summary>
@@ -348,7 +372,7 @@ namespace DearNotes.Views
 
             if (cards.Count == 0) isFanSettling = false;
 
-            ShowAddButton(hideDelay + cards.Count * ExpandStaggerMilliseconds);
+            ShowFooter(hideDelay + cards.Count * ExpandStaggerMilliseconds);
         }
 
         /// <summary>
@@ -439,12 +463,12 @@ namespace DearNotes.Views
             return fanCards.ItemContainerGenerator.IndexFromContainer(container);
         }
 
-        private void ShowAddButton(int delayMilliseconds)
+        private void ShowFooter(int delayMilliseconds)
         {
-            addNoteButton.Visibility = Visibility.Visible;
+            deskFooter.Visibility = Visibility.Visible;
 
             StageElement(
-                addNoteButton,
+                deskFooter,
                 fromX: GetHiddenOffset() / 2,
                 fromOpacity: 0,
                 toX: 0,
@@ -470,7 +494,7 @@ namespace DearNotes.Views
 
             if (!viewModel.DeskNotes.IsEmpty)
             {
-                AnimateOpacity(addNoteButton, 0, HandleFadeMilliseconds, 0);
+                AnimateOpacity(deskFooter, 0, HandleFadeMilliseconds, 0);
             }
 
             List<FrameworkElement> cards = GetCards();
@@ -520,7 +544,7 @@ namespace DearNotes.Views
             fanCards.BeginAnimation(UIElement.OpacityProperty, null);
             fanCards.Visibility = Visibility.Collapsed;
 
-            SyncAddButton();
+            SyncFooter();
 
             // Encolhe com o baralho ainda transparente, para que o último
             // quadro largo não apareça deslocado, e só então o mostra.
