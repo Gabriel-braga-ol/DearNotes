@@ -14,7 +14,7 @@
         ShowActivated="False"
         Topmost="False"
         Loaded="Window_Loaded"
-        FontFamily="Segoe UI"
+        FontFamily="{StaticResource UiFontFamily}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
 
@@ -141,6 +141,7 @@
 
                                 <TextBlock Grid.Row="1"
                                            Text="{Binding Content}"
+                                           FontFamily="{StaticResource NoteTextFontFamily}"
                                            FontSize="12.5"
                                            LineHeight="18"
                                            Foreground="{StaticResource NotePreviewTextBrush}"

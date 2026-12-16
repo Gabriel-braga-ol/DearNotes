@@ -1,6 +1,15 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <!--
+        Fontes. A interface usa a Segoe UI Variable, equivalente da SF Pro no
+        Windows 11 (a SF Pro só pode ser usada em plataformas da Apple), com a
+        Segoe UI como alternativa no Windows 10. O texto das notas usa a Kalam,
+        embutida no aplicativo para não depender de instalação.
+    -->
+    <FontFamily x:Key="UiFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="NoteTextFontFamily">pack://application:,,,/Fonts/#Kalam</FontFamily>
+
     <!-- Cores de papel: usadas por mais de uma janela ou que representam a identidade do app. -->
     <SolidColorBrush x:Key="AccentBrush" Color="#31544B"/>
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#426B60"/>

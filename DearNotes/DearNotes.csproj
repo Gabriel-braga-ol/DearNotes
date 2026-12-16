@@ -12,6 +12,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Resource Include="Fonts\Kalam-Regular.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DearNotes.Core\DearNotes.Core.csproj" />
   </ItemGroup>
 

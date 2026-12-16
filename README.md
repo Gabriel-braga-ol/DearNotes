@@ -37,6 +37,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Recuperação do Desk no monitor principal quando a tela utilizada é desconectada.
 - Adaptação do tamanho e do posicionamento do Desk entre monitores com escalas de DPI diferentes.
 - Navegação do Desk por teclado, com foco visível, abertura e recolhimento do leque e troca de notas.
+- Tipografia em duas camadas: a interface (títulos, botões, abas e rótulos) usa a Segoe UI Variable, a fonte do sistema do Windows 11 equivalente à SF Pro, com a Segoe UI como alternativa no Windows 10; o texto das notas, nos editores, na prévia da lista e nas cartas do Desk, usa a fonte manuscrita Kalam.
 
 ## Tecnologias
 
@@ -50,6 +51,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - `System.Text.Json` para leitura e gravação dos dados.
 - Criptografia AES-GCM e DPAPI (`System.Security.Cryptography.ProtectedData`, incluído no .NET 10 para Windows) para proteger as notas em repouso.
 - xUnit para os testes automatizados do núcleo.
+- Fonte Kalam (Indian Type Foundry), embutida como recurso do aplicativo em `DearNotes/Fonts`, para que o texto das notas tenha a mesma aparência sem exigir instalação. É distribuída sob a SIL Open Font License 1.1, cuja cópia acompanha o arquivo (`OFL.txt`). A SF Pro não foi usada porque sua licença restringe o uso a plataformas da Apple.
 - APIs do Windows (Win32) via P/Invoke para consultar monitores, DPI efetivo, posicionar o Desk e ajustar a moldura da janela principal (cantos arredondados e maximização na área útil).
 - `WindowChrome` para arraste, redimensionamento e botões da janela personalizada.
 - Reconhecimento de DPI por monitor com `PerMonitorV2` no manifesto do aplicativo.
@@ -229,7 +231,8 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/Services/IDialogService.cs` e `MessageBoxDialogService.cs` | Contrato e implementação dos avisos e confirmações exibidos ao usuário, sem `MessageBox` nas Views. |
 | `DearNotes/ViewModels/RelayCommand.cs` | Implementação de `ICommand` usada pelas ações dos ViewModels. |
 | `DearNotes/ViewModels/RelayCommand{T}.cs` | `ICommand` com parâmetro tipado, usada pelo seletor de cor. |
-| `DearNotes/Themes/Theme.xaml` | Paleta de brushes compartilhada pelas janelas, carregada em `App.xaml`. |
+| `DearNotes/Themes/Theme.xaml` | Paleta de brushes e fontes compartilhadas pelas janelas (`UiFontFamily` para a interface e `NoteTextFontFamily` para o texto das notas), carregada em `App.xaml`. |
+| `DearNotes/Fonts/Kalam-Regular.ttf` e `OFL.txt` | Fonte Kalam embutida no aplicativo para o texto das notas e sua licença. |
 | `DearNotes/Themes/NoteColorPicker.xaml` | Estilo do seletor de cor compartilhado pelos dois editores, carregado em `App.xaml`. |
 | `DearNotes/Services/IScreenService.cs` e `DeskScreenService.cs` | Contrato e implementação da consulta dos monitores, área útil, DPI efetivo, posição do cursor e dimensões e posicionamento tolerante a falhas da janela via Win32. |
 | `DearNotes/Services/StorageMigration.cs` | Cópia única dos dados da instalação anterior (`SideNotes`) para a pasta atual. |
