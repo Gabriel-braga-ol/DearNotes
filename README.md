@@ -32,7 +32,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Editor do Desk em janela própria, com salvamento automático independente da seleção na janela principal.
 - Janela do editor aberta no mesmo monitor do Desk, arrastável pela barra superior e fechada junto com o Desk. O rodapé mostra "Atualizada há X · Salva automaticamente" e, quando não cabe em uma linha, passa "Salva automaticamente" para a linha de baixo em vez de cortar o texto. Quando o texto da nota passa da altura do editor, os últimos 40 px esmaecem, para que a última linha visível não pareça cortada; o efeito some em notas curtas e ao rolar até o fim, e o seletor de cor e o rodapé ficam fora dele.
 - Seletor de cor no rodapé dos editores da janela principal e do Desk: escolher uma das cores da paleta muda a cor do cartão e da nota em todas as telas; a cor atual fica destacada por um anel. Notas criadas com cores de versões anteriores da paleta mantêm a cor salva, sem amostra destacada, até que outra cor seja escolhida.
-- Conteúdo dos editores da janela principal e do Desk sem barra de rolagem visível; o texto longo continua rolando pela roda do mouse e pelo cursor.
+- Lista de notas da janela principal e conteúdo dos editores da janela principal e do Desk sem barra de rolagem visível; a lista e o texto longo continuam rolando pela roda do mouse, pelo teclado e pelo cursor.
 - Arraste do Desk com o botão direito, a partir de qualquer parte dele, entre monitores, encaixe nas laterais e restauração do monitor e da posição ao iniciar.
 - Recuperação do Desk no monitor principal quando a tela utilizada é desconectada.
 - Adaptação do tamanho e do posicionamento do Desk entre monitores com escalas de DPI diferentes.

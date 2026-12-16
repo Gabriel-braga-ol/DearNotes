@@ -236,37 +236,6 @@ TextOptions.TextRenderingMode="Grayscale"
             </Setter>
         </Style>
 
-        <Style x:Key="NotesScrollBarStyle" TargetType="ScrollBar">
-            <Setter Property="Width" Value="8"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ScrollBar">
-                        <Grid Margin="2,4" Background="Transparent">
-                            <Track x:Name="PART_Track"
-                                   IsDirectionReversed="True"
-                                   Orientation="Vertical"
-                                   Minimum="{TemplateBinding Minimum}"
-                                   Maximum="{TemplateBinding Maximum}"
-                                   Value="{TemplateBinding Value}"
-                                   ViewportSize="{TemplateBinding ViewportSize}">
-                                <Track.Thumb>
-                                    <Thumb Focusable="False">
-                                        <Thumb.Template>
-                                            <ControlTemplate TargetType="Thumb">
-                                                <Border Background="{StaticResource ChipSelectedBorderBrush}"
-                                                        CornerRadius="3"/>
-                                            </ControlTemplate>
-                                        </Thumb.Template>
-                                    </Thumb>
-                                </Track.Thumb>
-                            </Track>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <Style x:Key="NoteListItemStyle" TargetType="ListBoxItem">
             <Setter Property="Margin" Value="0,1"/>
             <Setter Property="Padding" Value="0"/>
@@ -583,13 +552,8 @@ TextOptions.TextRenderingMode="Grayscale"
                                      BorderThickness="0"
                                      FocusVisualStyle="{x:Null}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ScrollViewer.VerticalScrollBarVisibility="Hidden"
                                      VirtualizingPanel.ScrollUnit="Pixel">
-
-                                <ListBox.Resources>
-                                    <Style TargetType="ScrollBar"
-                                           BasedOn="{StaticResource NotesScrollBarStyle}"/>
-                                </ListBox.Resources>
 
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
