@@ -16,6 +16,8 @@
         ResizeMode="CanResize"
         Background="{StaticResource AppBackdropBrush}"
         FontFamily="{StaticResource UiFontFamily}"
+TextOptions.TextFormattingMode="Ideal"
+TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         PreviewKeyDown="Window_PreviewKeyDown"
@@ -128,8 +130,8 @@
                     Value="{StaticResource ActionPillBrush}"/>
             <Setter Property="Foreground"
                     Value="{StaticResource AppTextSecondaryBrush}"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="{StaticResource ButtonFontSize}"/>
+            <Setter Property="FontWeight" Value="{StaticResource ButtonFontWeight}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template"
@@ -149,8 +151,8 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground"
                     Value="{StaticResource DangerTextBrush}"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="{StaticResource ButtonFontSize}"/>
+            <Setter Property="FontWeight" Value="{StaticResource ButtonFontWeight}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template"
@@ -172,8 +174,8 @@
                     Value="{StaticResource AppTextMutedBrush}"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="{StaticResource ButtonFontSize}"/>
+            <Setter Property="FontWeight" Value="{StaticResource ButtonFontWeight}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
 
@@ -330,8 +332,8 @@
                 <TextBlock Text="DearNotes"
                            Margin="20,0,0,0"
                            VerticalAlignment="Center"
-                           FontSize="13"
-                           FontWeight="SemiBold"
+                           FontSize="{StaticResource WindowTitleFontSize}"
+                           FontWeight="{StaticResource TitleFontWeight}"
                            Foreground="{StaticResource AppTextSecondaryBrush}"/>
 
                 <StackPanel Orientation="Horizontal"
@@ -438,8 +440,8 @@
                             <StackPanel Orientation="Horizontal"
                                         VerticalAlignment="Center">
                                 <TextBlock Text="Todas as notas"
-                                           FontSize="19"
-                                           FontWeight="Bold"
+                                           FontSize="{StaticResource HeadingFontSize}"
+                                           FontWeight="{StaticResource HeadingFontWeight}"
                                            Foreground="{StaticResource AppTextPrimaryBrush}"/>
 
                                 <Border Margin="8,0,0,0"
@@ -448,8 +450,8 @@
                                         Background="{StaticResource BadgeBackgroundBrush}"
                                         CornerRadius="8">
                                     <TextBlock Text="{Binding VisibleNoteCount}"
-                                               FontSize="10.5"
-                                               FontWeight="SemiBold"
+                                               FontSize="{StaticResource CapsLabelFontSize}"
+                                               FontWeight="{StaticResource CapsLabelFontWeight}"
                                                Foreground="{StaticResource AppTextMutedBrush}"/>
                                 </Border>
                             </StackPanel>
@@ -518,7 +520,7 @@
                                                             UpdateSourceTrigger=PropertyChanged}"
                                              VerticalContentAlignment="Center"
                                              Padding="0"
-                                             FontSize="13"
+                                             FontSize="{StaticResource SearchFontSize}"
                                              Foreground="{StaticResource AppTextPrimaryBrush}"
                                              Background="Transparent"
                                              BorderThickness="0"
@@ -529,7 +531,7 @@
 
                                     <TextBlock Text="Buscar notas"
                                                VerticalAlignment="Center"
-                                               FontSize="13"
+                                               FontSize="{StaticResource SearchFontSize}"
                                                Foreground="{StaticResource AppTextMutedBrush}"
                                                IsHitTestVisible="False">
                                         <TextBlock.Style>
@@ -610,9 +612,9 @@
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="FontSize"
-                                                                    Value="13"/>
+                                                                    Value="{StaticResource ListTitleFontSize}"/>
                                                             <Setter Property="FontWeight"
-                                                                    Value="SemiBold"/>
+                                                                    Value="{StaticResource TitleFontWeight}"/>
                                                             <Setter Property="Text"
                                                                     Value="{Binding Title}"/>
                                                             <Setter Property="Foreground"
@@ -634,8 +636,10 @@
                                                     </TextBlock.Style>
                                                 </TextBlock>
 
-                                                <TextBlock FontFamily="{StaticResource NoteTextFontFamily}"
-                                                           FontSize="11.5"
+                                                <TextBlock FontFamily="{StaticResource HandFontFamily}"
+                                                           FontWeight="{StaticResource HandFontWeight}"
+                                                           FontStyle="{StaticResource HandFontStyle}"
+                                                           FontSize="{StaticResource NotePreviewFontSize}"
                                                            Margin="0,2,0,0"
                                                            TextTrimming="CharacterEllipsis"
                                                            TextWrapping="NoWrap">
@@ -645,14 +649,12 @@
                                                                     Value="{Binding Content,
                                                                                     Converter={StaticResource PreviewText}}"/>
                                                             <Setter Property="Foreground"
-                                                                    Value="{StaticResource AppTextMutedBrush}"/>
+                                                                    Value="{StaticResource NoteListPreviewTextBrush}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding Content}"
                                                                              Value="">
                                                                     <Setter Property="Text"
                                                                             Value="Sem conteúdo"/>
-                                                                    <Setter Property="FontStyle"
-                                                                            Value="Italic"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -667,7 +669,7 @@
                                                                           Converter={StaticResource RelativeTime},
                                                                           ConverterParameter=short}"
                                                            HorizontalAlignment="Right"
-                                                           FontSize="10.5"
+                                                           FontSize="{StaticResource MetadataFontSize}"
                                                            Foreground="{StaticResource AppTextMutedBrush}"/>
 
                                                 <Border Margin="0,5,0,0"
@@ -689,8 +691,8 @@
                                                     </Border.Style>
 
                                                     <TextBlock Text="NO DESK"
-                                                               FontSize="8.5"
-                                                               FontWeight="Bold"
+                                                               FontSize="{StaticResource CapsLabelFontSize}"
+                                                               FontWeight="{StaticResource CapsLabelFontWeight}"
                                                                Foreground="{StaticResource AppTextMutedBrush}"/>
                                                 </Border>
                                             </StackPanel>
@@ -702,7 +704,7 @@
                             <TextBlock HorizontalAlignment="Center"
                                        VerticalAlignment="Top"
                                        Margin="0,28,0,0"
-                                       FontSize="12"
+                                       FontSize="{StaticResource HintFontSize}"
                                        Foreground="{StaticResource AppTextMutedBrush}"
                                        IsHitTestVisible="False">
                                 <TextBlock.Style>
@@ -769,8 +771,8 @@
                                          Margin="0,0,7,0"
                                          Fill="{Binding SelectedNote.Color}"/>
 
-                                <TextBlock FontSize="10"
-                                           FontWeight="Bold"
+                                <TextBlock FontSize="{StaticResource CapsLabelFontSize}"
+                                           FontWeight="{StaticResource CapsLabelFontWeight}"
                                            Foreground="{StaticResource AppTextMutedBrush}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -859,8 +861,8 @@
                                                                 UpdateSourceTrigger=PropertyChanged,
                                                                 TargetNullValue='',
                                                                 FallbackValue=''}"
-                                                 FontSize="26"
-                                                 FontWeight="SemiBold"
+                                                 FontSize="{StaticResource NoteTitleFontSize}"
+                                                 FontWeight="{StaticResource TitleFontWeight}"
                                                  TextWrapping="NoWrap"
                                                  Foreground="{StaticResource EditorTextBrush}"
                                                  Background="Transparent"
@@ -871,8 +873,8 @@
                                                  AutomationProperties.Name="Título da nota"/>
 
                                         <TextBlock Text="Título"
-                                                   FontSize="26"
-                                                   FontWeight="SemiBold"
+                                                   FontSize="{StaticResource NoteTitleFontSize}"
+                                                   FontWeight="{StaticResource TitleFontWeight}"
                                                    Foreground="{StaticResource EditorMutedTextBrush}"
                                                    IsHitTestVisible="False">
                                             <TextBlock.Style>
@@ -894,7 +896,7 @@
                                     <TextBlock Grid.Column="1"
                                                Margin="18,7,0,0"
                                                VerticalAlignment="Top"
-                                               FontSize="11"
+                                               FontSize="{StaticResource MetadataFontSize}"
                                                Foreground="{StaticResource EditorMutedTextBrush}"
                                                Text="{Binding SelectedNote.UpdatedAt,
                                                               Converter={StaticResource RelativeTime},
@@ -908,23 +910,31 @@
                                                             UpdateSourceTrigger=PropertyChanged,
                                                             TargetNullValue='',
                                                             FallbackValue=''}"
-                                             FontFamily="{StaticResource NoteTextFontFamily}"
-                                             FontSize="14.5"
+                                             FontFamily="{StaticResource HandFontFamily}"
+                                             FontWeight="{StaticResource HandFontWeight}"
+                                             FontStyle="{StaticResource HandFontStyle}"
+                                             TextBlock.LineHeight="{StaticResource NoteBodyLineHeight}"
+                                             TextBlock.LineStackingStrategy="BlockLineHeight"
+                                             FontSize="{StaticResource NoteBodyFontSize}"
                                              AcceptsReturn="True"
                                              TextWrapping="Wrap"
                                              VerticalContentAlignment="Top"
                                              VerticalScrollBarVisibility="Hidden"
-                                             Foreground="{StaticResource EditorTextBrush}"
+                                             Foreground="{StaticResource HandTextBrush}"
                                              Background="Transparent"
                                              BorderThickness="0"
                                              Padding="0"
-                                             CaretBrush="{StaticResource EditorTextBrush}"
+                                             CaretBrush="{StaticResource HandTextBrush}"
                                              SelectionBrush="{StaticResource EditorSelectionBrush}"
                                              AutomationProperties.Name="Conteúdo da nota"/>
 
                                     <TextBlock Text="Comece a escrever…"
-                                               FontFamily="{StaticResource NoteTextFontFamily}"
-                                               FontSize="14.5"
+                                               FontFamily="{StaticResource HandFontFamily}"
+                                               FontWeight="{StaticResource HandFontWeight}"
+                                               FontStyle="{StaticResource HandFontStyle}"
+                                               TextBlock.LineHeight="{StaticResource NoteBodyLineHeight}"
+                                               TextBlock.LineStackingStrategy="BlockLineHeight"
+                                               FontSize="{StaticResource NoteBodyFontSize}"
                                                Foreground="{StaticResource EditorMutedTextBrush}"
                                                IsHitTestVisible="False">
                                         <TextBlock.Style>
@@ -956,7 +966,7 @@
                                             Margin="0,0,0,10"
                                             Background="{StaticResource EditorDividerBrush}"/>
 
-                                    <TextBlock FontSize="11"
+                                    <TextBlock FontSize="{StaticResource MetadataFontSize}"
                                                Foreground="{StaticResource EditorMutedTextBrush}"
                                                TextTrimming="CharacterEllipsis">
                                         <Run Text="Criada em "/>
@@ -1006,14 +1016,14 @@
                                 <TextBlock Text="Selecione ou crie uma nota"
                                            Margin="0,16,0,0"
                                            HorizontalAlignment="Center"
-                                           FontSize="15"
-                                           FontWeight="SemiBold"
+                                           FontSize="{StaticResource EmptyStateTitleFontSize}"
+                                           FontWeight="{StaticResource TitleFontWeight}"
                                            Foreground="{StaticResource AppTextSecondaryBrush}"/>
 
                                 <TextBlock Text="As alterações são salvas automaticamente."
                                            Margin="0,6,0,0"
                                            HorizontalAlignment="Center"
-                                           FontSize="12"
+                                           FontSize="{StaticResource HintFontSize}"
                                            Foreground="{StaticResource AppTextMutedBrush}"/>
                             </StackPanel>
                         </Grid>

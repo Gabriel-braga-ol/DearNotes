@@ -50,11 +50,13 @@ DearNotes/
     DeskViewModel.cs        # Notas fixadas, criação, leque e estado do Desk
     RelayCommand.cs         # ICommand usada pelas ações dos ViewModels
     RelayCommand{T}.cs      # ICommand com parâmetro tipado (seletor de cor)
-  Fonts/
-    Kalam-Regular.ttf       # Fonte do texto das notas, embutida como Resource
-    OFL.txt                 # Licença SIL Open Font License da Kalam
+  Fonts/                    # Fontes embutidas como Resource, cada uma com <Família>-OFL.txt
+    Inter-*.ttf             # Interface: Regular, Medium, SemiBold, Bold e Italic (estáticas)
+    PatrickHand-Regular.ttf # Texto das notas
+    GochiHand-Regular.ttf   # Alternativa manuscrita para testes de troca
+    Kalam-Regular.ttf       # Alternativa manuscrita para testes de troca
   Themes/
-    Theme.xaml              # Paleta de brushes e fontes compartilhadas, carregada em App.xaml
+    Theme.xaml              # Paleta de brushes e tokens de tipografia, carregada em App.xaml
     NoteColorPicker.xaml    # Estilo do seletor de cor dos dois editores
   Views/
     MainWindow.xaml(.cs)    # Moldura, lista, busca, filtros e editor da janela principal
@@ -71,6 +73,8 @@ DearNotes/
       DeskFilterConverter.cs # Estado dos chips "Todas" e "No Desk"
       TabLabelConverter.cs   # Título em maiúsculas na aba vertical do Desk
       ColorMatchConverter.cs # Destaque da cor atual no seletor
+    Behaviors/
+      OverflowFade.cs        # Esmaecimento da base do texto que passa da área visível
   Services/
     INotesRepository.cs     # Contrato da coleção compartilhada e do autosave
     NotesRepository.cs      # Coleção compartilhada, autosave e eventos
@@ -110,6 +114,7 @@ DearNotes.Tests/
   NotesAutoSaverTests.cs    # Testes da fila de autosave
   NoteTests.cs              # Identidade, metadados e cópia para o autosave
   NotePaletteTests.cs       # Paleta de cores das notas
+  ThemeFontsTests.cs        # Fontes do tema resolvidas a partir dos arquivos embutidos
   MainViewModelTests.cs     # Busca, filtros, fixação, exclusão, fechamento e avisos
   DeskViewModelTests.cs     # Notas fixadas, criação, abertura e estado do leque
   FakeNotesRepository.cs    # Repositório falso para os testes de ViewModel
@@ -131,7 +136,8 @@ Limites conhecidos: no máximo **5 notas fixadas** no Desk, **5 cópias inválid
 - **MVVM:** Models guardam dados; ViewModels guardam estado e ações; Views contêm apenas layout, bindings e comportamento visual; Services concentram IO, Win32 e regras de infraestrutura.
 - **Ações e avisos:** botões disparam `ICommand` expostos pelo ViewModel, não `Click` no code-behind. Mensagens e confirmações ao usuário passam por `IDialogService`; ViewModels e Views não chamam `MessageBox` diretamente. Exclusões pedem confirmação no ViewModel, inclusive quando disparadas por atalho.
 - **Tema:** cores e brushes compartilhados ficam em `Themes/Theme.xaml` e são referenciados por `StaticResource`. A cor individual da nota continua vindo dos dados (`Note.Color`).
-- **Fontes:** as famílias ficam em `Themes/Theme.xaml`. `UiFontFamily` (Segoe UI Variable, com Segoe UI como alternativa) é aplicada na raiz de cada janela e vale para títulos, botões, abas e rótulos; `NoteTextFontFamily` (Kalam, embutida em `Fonts/` como `Resource`) vale apenas para o conteúdo das notas: os campos de texto dos editores, o marcador "Comece a escrever…" sobre eles, a prévia da lista e o texto das cartas do Desk. Não escreva nomes de fonte diretamente nas Views. A SF Pro não pode ser embutida, pois sua licença restringe o uso a plataformas da Apple; novas fontes embutidas precisam de licença que permita redistribuição, com o arquivo de licença junto da fonte.
+- **Tipografia:** famílias, pesos, tamanhos e alturas de linha são tokens em `Themes/Theme.xaml` (`*FontFamily`, `*FontWeight`, `*FontSize`, `*LineHeight`); as Views só os referenciam por `StaticResource` e não escrevem nomes de fonte nem tamanhos literais. `UiFontFamily` (Inter embutida, com Segoe UI Variable e Segoe UI como alternativas) é aplicada na raiz de cada janela e vale para títulos, botões, abas, busca e rótulos. `HandFontFamily` (Patrick Hand) vale apenas para o conteúdo das notas: os campos de texto dos editores, o marcador "Comece a escrever…" sobre eles, a prévia da lista e o texto das cartas do Desk, sempre com `HandFontWeight` e `HandFontStyle` (regular, sem itálico) e, fora a prévia cinza da lista, com `HandTextBrush` (`#3A3A3A`), porque as fontes manuscritas não têm outras variações. Trocar a fonte manuscrita é mudar só a linha de `HandFontFamily`. As fontes ficam em `Fonts/`, incluídas por `<Resource Include="Fonts\*.ttf" />`, e são referenciadas por caminho relativo à pasta `Themes/` (`../Fonts/#Família`), já que o URI `pack://application:,,,` contém vírgulas e quebraria a lista de alternativas. Use arquivos estáticos, não fontes variáveis, que o WPF não interpreta por eixo. `ThemeFontsTests` confere que cada família resolve para o arquivo embutido, pois o WPF cai em silêncio na alternativa quando a fonte não carrega. As janelas usam `TextOptions.TextFormattingMode="Ideal"` e `TextRenderingMode="Grayscale"`, para suavização em tons de cinza. O WPF não tem espaçamento entre letras; não o simule com transformações. A SF Pro não pode ser embutida, pois sua licença restringe o uso a plataformas da Apple; novas fontes precisam de licença que permita redistribuição, com o arquivo de licença ao lado. O espaço das linhas vazias não pode ser reduzido sozinho: o `TextBox` usa uma altura única para todas as linhas, e mudar isso exigiria trocar os editores por `RichTextBox`, o que foi descartado por enquanto.
+- **Esmaecimento do texto:** `Views/Behaviors/OverflowFade` aplica um `OpacityMask` na base do campo de texto do editor do Desk somente enquanto há texto escondido abaixo da área visível (pelo `ScrollChanged`), com a altura do token `NoteOverflowFadeHeight`. Seletor de cor e rodapé ficam fora da máscara. É comportamento visual da View e não muda o texto da nota.
 - **Núcleo independente:** `DearNotes.Core` concentra modelos, persistência e geometria pura e **não referencia** o projeto WPF nem janelas. O aplicativo referencia o Core; os testes referenciam o Core e, para os testes de ViewModel, o projeto WPF — nunca o contrário.
 - **Dependências apontam para dentro:** ViewModels não conhecem janelas nem `MessageBox`; Views não acessam arquivos nem APIs do Windows. Se uma View precisar de lógica, ela pertence ao ViewModel ou a um Service.
 - **Fonte única de verdade:** `NotesRepository` é a coleção compartilhada e o único ponto de autosave. Os ViewModels dependem de `INotesRepository`, não da implementação. `NotesAutoSaver` apenas executa as gravações em segundo plano; não crie timers de salvamento nem cópias da lista em ViewModels ou Views.
@@ -155,7 +161,7 @@ Limites conhecidos: no máximo **5 notas fixadas** no Desk, **5 cópias inválid
 - **Falhas explícitas:** erros de leitura/gravação de notas devem ser informados ao usuário e preservar os dados em memória; falhas de posição do Desk usam o padrão e são registradas em log de depuração. Nunca ignore uma falha de IO silenciosamente. Falhas de criptografia ou de integridade na abertura (chave ausente, chave incorreta ou envelope adulterado) devem encerrar o aplicativo **sem sobrescrever** `notes.json`. Falhas de gravação, inclusive de criptografia, geram um único aviso e novas tentativas com atraso crescente, sem substituir o arquivo válido; ao fechar, aguarde a fila terminar e ofereça a opção de fechar mesmo assim se a gravação falhar.
 - **Log sem dados sensíveis:** falhas inesperadas são registradas em `%LocalAppData%\DearNotes\logs\app.log`; nunca registre título ou conteúdo de notas no log.
 - **Instância única:** o aplicativo usa um `Mutex` nomeado. Não contorne essa proteção nem abra duas instâncias sobre o mesmo armazenamento.
-- **Evolução:** novas dependências externas exigem justificativa no README; hoje a única dependência externa é o xUnit, restrito ao projeto de testes. A fonte Kalam é um recurso embutido sob a SIL Open Font License, não um pacote. DPAPI e AES-GCM são APIs do próprio .NET para Windows e não contam como dependências externas. Prefira extrair interfaces quando o código precisar ser testado, sem criar camadas cerimoniais.
+- **Evolução:** novas dependências externas exigem justificativa no README; hoje a única dependência externa é o xUnit, restrito ao projeto de testes. As fontes em `DearNotes/Fonts` são recursos embutidos sob a SIL Open Font License, não pacotes. DPAPI e AES-GCM são APIs do próprio .NET para Windows e não contam como dependências externas. Prefira extrair interfaces quando o código precisar ser testado, sem criar camadas cerimoniais.
 - **Compatibilidade de dados:** `notes.json` é um envelope cifrado com `Protection` e `FormatVersion` (atualmente **1**). O documento decifrado usa `SchemaVersion` (atualmente **1**) e contém a lista de notas. Mudanças de formato exigem incremento da versão, migração dos dados existentes, testes com o formato anterior e atualização do README. Os formatos legados — lista simples de notas e documento versionado em texto puro — continuam sendo lidos e são cifrados no próximo salvamento. Uma cor ausente ou fora do formato `#RRGGBB` não invalida o arquivo: `NoteStorage` substitui só essa cor por `NotePalette.DefaultColor`. Versões futuras são tratadas como dados inválidos, com cópia de segurança preservada; são mantidas no máximo **5** cópias `notes-invalid-*`. Mudanças de nome ou de pasta de armazenamento exigem migração automática e preservação dos arquivos antigos.
 - **Cada funcionalidade nova:** crie os arquivos nas pastas e namespaces corretos (`DearNotes.Models`, `DearNotes.ViewModels`, `DearNotes.Views`, `DearNotes.Services`) e atualize o README e este arquivo.
 
