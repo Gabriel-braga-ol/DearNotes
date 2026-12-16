@@ -5,7 +5,7 @@ namespace DearNotes.Models
 {
     public class Note : INotifyPropertyChanged
     {
-        public const int MaxDeskPinnedNotes = 5;
+        public const int MaxDeskPinnedNotes = 8;
 
         private string title = string.Empty;
         private string content = string.Empty;
