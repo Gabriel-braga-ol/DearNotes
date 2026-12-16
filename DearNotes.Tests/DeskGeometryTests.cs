@@ -1,4 +1,5 @@
 using System.Windows;
+using DearNotes.Models;
 using DearNotes.Services;
 
 namespace DearNotes.Tests
@@ -493,6 +494,31 @@ namespace DearNotes.Tests
                 preferredStep: 88);
 
             Assert.Equal((500 - DeskGeometry.AddButtonSize) / 2, top);
+        }
+
+        [Fact]
+        public void ComputeFanStep_WithFullDesk_FitsCardsAndKeepsTabVisible()
+        {
+            // Altura padrão da janela do Desk (620) menos a reserva do botão +.
+            const double availableHeight = 620 - DeskGeometry.AddButtonReserve;
+
+            double step = DeskGeometry.ComputeFanStep(
+                Note.MaxDeskPinnedNotes,
+                DeskGeometry.FanCardHeight,
+                availableHeight,
+                DeskGeometry.FanStep);
+
+            double stackHeight =
+                DeskGeometry.FanCardHeight + (Note.MaxDeskPinnedNotes - 1) * step;
+
+            double labelLength = DeskGeometry.ComputeTabLabelLength(
+                index: 0,
+                Note.MaxDeskPinnedNotes,
+                step,
+                DeskGeometry.FanCardHeight);
+
+            Assert.True(stackHeight <= availableHeight);
+            Assert.True(labelLength > 0);
         }
 
         [Fact]

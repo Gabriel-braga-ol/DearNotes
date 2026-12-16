@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using DearNotes.Models;
@@ -63,7 +64,7 @@ namespace DearNotes.Tests
             var repository = new FakeNotesRepository();
             var dialogs = new RecordingDialogService();
 
-            for (int index = 0; index < 5; index++)
+            for (int index = 0; index < Note.MaxDeskPinnedNotes; index++)
             {
                 repository.Notes.Add(
                     CreateNote($"Fixada {index}", string.Empty, isPinned: true));
@@ -81,7 +82,9 @@ namespace DearNotes.Tests
 
             Assert.False(candidate.IsPinnedToDesk);
             Assert.Single(dialogs.Information);
-            Assert.Contains("5", dialogs.Information[0].Message);
+            Assert.Contains(
+                Note.MaxDeskPinnedNotes.ToString(CultureInfo.InvariantCulture),
+                dialogs.Information[0].Message);
             Assert.Equal(savesBeforeToggle, repository.SavePendingChangesCalls);
         }
 

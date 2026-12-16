@@ -25,10 +25,10 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Registro de falhas inesperadas em `%LocalAppData%\DearNotes\logs\app.log`, sem registrar o conteúdo das notas.
 - Execução em instância única: uma segunda abertura apenas informa que o aplicativo já está em execução.
 - Migração automática das notas da instalação anterior (`SideNotes`) na primeira execução, preservando os arquivos originais.
-- Fixação de até cinco notas no Desk, compartilhadas com o modo Janela.
+- Fixação de até oito notas no Desk, compartilhadas com o modo Janela.
 - Baralho lateral discreto, com uma pílula na cor de cada nota fixada, que abre o leque ao aproximar o ponteiro: as notas entram como telhas sobrepostas, uma 45 ms depois da outra, cada uma com sua cor e uma aba vertical com o nome. O nome, em Inter, caixa alta e peso 600, lido de baixo para cima, ocupa a parte da aba que não fica coberta pela carta seguinte, com 8 px de folga em cada ponta: começa em 10 px e diminui de 0,5 em 0,5 px, até 8 px, para que títulos curtos e médios caibam inteiros; títulos mais longos são cortados com um leve esmaecimento no fim. O encaixe é refeito quando o título muda, quando uma nota entra ou sai do Desk e quando o Desk muda de tamanho.
 - Carta escolhida no leque desliza para fora do baralho em tamanho completo, com título e texto.
-- Criação de nota direto do Desk: o botão **+** cria a nota já fixada e abre o editor, respeitando o limite de cinco notas.
+- Criação de nota direto do Desk: o botão **+** cria a nota já fixada e abre o editor, respeitando o limite de oito notas.
 - Editor do Desk em janela própria, com salvamento automático independente da seleção na janela principal.
 - Janela do editor aberta no mesmo monitor do Desk, arrastável pela barra superior e fechada junto com o Desk. O rodapé mostra "Atualizada há X · Salva automaticamente" e, quando não cabe em uma linha, passa "Salva automaticamente" para a linha de baixo em vez de cortar o texto. Quando o texto da nota passa da altura do editor, os últimos 40 px esmaecem, para que a última linha visível não pareça cortada; o efeito some em notas curtas e ao rolar até o fim, e o seletor de cor e o rodapé ficam fora dele.
 - Seletor de cor no rodapé dos editores da janela principal e do Desk: escolher uma das cores da paleta muda a cor do cartão e da nota em todas as telas; a cor atual fica destacada por um anel. Notas criadas com cores de versões anteriores da paleta mantêm a cor salva, sem amostra destacada, até que outra cor seja escolhida.
@@ -109,7 +109,7 @@ Criar uma nota limpa a busca e o filtro **No Desk** para que a nova anotação f
 
 ### Modo Desk
 
-1. Selecione uma nota na janela principal e use a ação de fixar no Desk, ou use o botão **+** do Desk para criar uma nota já fixada e abrir o editor. É possível manter até cinco notas fixadas.
+1. Selecione uma nota na janela principal e use a ação de fixar no Desk, ou use o botão **+** do Desk para criar uma nota já fixada e abrir o editor. É possível manter até oito notas fixadas; com oito, as cartas do leque ficam mais sobrepostas para caber na altura do Desk.
 2. Recolhido, o Desk é uma faixa fina encostada na borda da tela, com uma pílula na cor de cada nota fixada. Aproxime o ponteiro dela para abrir o leque: as notas entram como telhas sobrepostas, de cima para baixo, uma 45 ms depois da outra, mostrando apenas a aba vertical com o nome. O botão **+** aparece logo abaixo da última carta. Clicar na faixa também abre o leque. Sem notas fixadas, a faixa dá lugar ao botão **+**.
 3. Passe o mouse sobre uma aba para escolher a nota: a carta desliza para fora do baralho em tamanho completo, com título e texto. Ela continua aberta enquanto o ponteiro estiver sobre ela; subir ou descer pela coluna de abas troca a carta escolhida, e sair do Desk a devolve ao lugar. Clique nela para abrir a janela do editor, que entra deslizando a partir do lado do Desk. Clicar na carta da nota já aberta traz o editor de volta à frente.
 4. Edite o título e o conteúdo. Use as bolinhas de cor na parte inferior para mudar a cor da janela; a nova cor vale para a nota em todas as telas e é salva automaticamente. A janela abre centralizada no mesmo monitor do Desk, pode ser arrastada pela barra superior e salva automaticamente, mesmo quando outra nota está selecionada na janela principal.
@@ -269,7 +269,7 @@ A janela principal combina o `WindowChrome` declarado no XAML, responsável por 
 - [ ] Refinar o comportamento da busca durante a edição de notas.
 - [x] Melhorar o design do modo Janela.
 - [x] Compartilhar as mesmas notas entre os modos **Desk** e Janela.
-- [x] Permitir selecionar até cinco notas para exibição no Desk.
+- [x] Permitir selecionar até oito notas para exibição no Desk.
 - [x] Permitir arrastar o Desk entre monitores e os lados esquerdo e direito da tela.
 - [x] Respeitar a área útil do monitor escolhido e o espaço ocupado pela barra de tarefas.
 - [x] Recuperar o Desk no monitor principal quando a tela utilizada for desconectada.
