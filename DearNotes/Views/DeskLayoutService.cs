@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using DearNotes.Models;
 using DearNotes.Services;
+using DearNotes.Views.Behaviors;
 
 namespace DearNotes.Views
 {
@@ -234,6 +235,14 @@ namespace DearNotes.Views
 
                 Canvas.SetLeft(container, left);
                 Canvas.SetTop(container, top + i * step);
+
+                TabLabelFit.SetAvailableLength(
+                    container,
+                    DeskGeometry.ComputeTabLabelLength(
+                        i,
+                        count,
+                        step,
+                        DeskGeometry.FanCardHeight));
             }
         }
 

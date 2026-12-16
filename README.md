@@ -26,7 +26,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Execução em instância única: uma segunda abertura apenas informa que o aplicativo já está em execução.
 - Migração automática das notas da instalação anterior (`SideNotes`) na primeira execução, preservando os arquivos originais.
 - Fixação de até cinco notas no Desk, compartilhadas com o modo Janela.
-- Baralho lateral discreto, com uma pílula na cor de cada nota fixada, que abre o leque ao aproximar o ponteiro: as notas entram como telhas sobrepostas, uma 45 ms depois da outra, cada uma com sua cor e uma aba vertical com o nome.
+- Baralho lateral discreto, com uma pílula na cor de cada nota fixada, que abre o leque ao aproximar o ponteiro: as notas entram como telhas sobrepostas, uma 45 ms depois da outra, cada uma com sua cor e uma aba vertical com o nome. O nome, em Inter, caixa alta e peso 600, lido de baixo para cima, ocupa a parte da aba que não fica coberta pela carta seguinte, com 8 px de folga em cada ponta: começa em 10 px e diminui de 0,5 em 0,5 px, até 8 px, para que títulos curtos e médios caibam inteiros; títulos mais longos são cortados com um leve esmaecimento no fim. O encaixe é refeito quando o título muda, quando uma nota entra ou sai do Desk e quando o Desk muda de tamanho.
 - Carta escolhida no leque desliza para fora do baralho em tamanho completo, com título e texto.
 - Criação de nota direto do Desk: o botão **+** cria a nota já fixada e abre o editor, respeitando o limite de cinco notas.
 - Editor do Desk em janela própria, com salvamento automático independente da seleção na janela principal.
@@ -212,6 +212,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/Views/Converters/TabLabelConverter.cs` | Título da nota em maiúsculas e em uma linha para a aba vertical das cartas do Desk. |
 | `DearNotes/Views/Converters/DeskFilterConverter.cs` | Liga os chips **Todas** e **No Desk** ao estado de filtro do ViewModel. |
 | `DearNotes/Views/Converters/ColorMatchConverter.cs` | Indica qual amostra do seletor corresponde à cor atual da nota. |
+| `DearNotes/Views/Behaviors/TabLabelFit.cs` | Encaixa o nome na aba vertical das cartas do leque: mede o texto, diminui a fonte até caber e corta com esmaecimento quando nem o mínimo cabe. |
 | `DearNotes/Views/Behaviors/OverflowFade.cs` | Esmaece a base do campo de texto do editor do Desk enquanto houver texto escondido abaixo da área visível. |
 | `DearNotes/Views/DeskWindow.xaml` e `DearNotes/Views/DeskWindow.xaml.cs` | Baralho lateral, cartas do leque, eventos de mouse, mensagens do Windows, posicionamento do editor e ciclo de vida da janela. |
 | `DearNotes/Views/DeskLayoutService.cs` | Estado de posicionamento do Desk: monitor atual, lado, largura, posição vertical, encaixe, passo e altura disponível das cartas do leque, posição da faixa de pílulas e do botão **+**, e persistência da posição. |

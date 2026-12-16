@@ -41,6 +41,16 @@ namespace DearNotes.Services
 
         public const double HandleEdgeGap = 6;
 
+        /// <summary>
+        /// Respiro entre o rótulo vertical da aba e cada ponta da parte visível dela.
+        /// </summary>
+        public const double TabLabelEndPadding = 8;
+
+        /// <summary>
+        /// Passo com que o rótulo da aba diminui até caber.
+        /// </summary>
+        public const double TabLabelFontSizeStep = 0.5;
+
         public static Rect ComputeSnapBounds(
             Rect workArea,
             DpiScale dpi,
@@ -267,6 +277,54 @@ namespace DearNotes.Services
                 preferredStep);
 
             return top + cardHeight + (count - 1) * step + AddButtonGap;
+        }
+
+        /// <summary>
+        /// Comprimento disponível para o rótulo vertical da aba de uma carta.
+        /// Em repouso, cada carta fica coberta pela seguinte a partir do passo
+        /// do leque; só a última aparece inteira.
+        /// </summary>
+        public static double ComputeTabLabelLength(
+            int index,
+            int count,
+            double step,
+            double cardHeight)
+        {
+            bool isLastCard = index >= count - 1;
+
+            double visibleHeight = isLastCard
+                ? cardHeight
+                : Math.Clamp(step, 0, cardHeight);
+
+            return Math.Max(0, visibleHeight - TabLabelEndPadding * 2);
+        }
+
+        /// <summary>
+        /// Maior tamanho de fonte, do máximo ao mínimo em passos fixos, em que
+        /// o texto cabe no comprimento disponível. Se nem o mínimo couber,
+        /// devolve o mínimo e o texto será cortado.
+        /// </summary>
+        public static double ComputeTabLabelFontSize(
+            Func<double, double> measureTextLength,
+            double availableLength,
+            double maxFontSize,
+            double minFontSize,
+            double fontSizeStep)
+        {
+            ArgumentNullException.ThrowIfNull(measureTextLength);
+
+            if (fontSizeStep <= 0 || maxFontSize <= minFontSize) return minFontSize;
+
+            int steps = (int)Math.Round((maxFontSize - minFontSize) / fontSizeStep);
+
+            for (int i = 0; i < steps; i++)
+            {
+                double fontSize = maxFontSize - i * fontSizeStep;
+
+                if (measureTextLength(fontSize) <= availableLength) return fontSize;
+            }
+
+            return minFontSize;
         }
 
         public static double ComputeNormalizedTop(

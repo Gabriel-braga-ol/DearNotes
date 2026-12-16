@@ -35,6 +35,10 @@
     <sys:Double x:Key="MetadataFontSize">12</sys:Double>
     <sys:Double x:Key="ButtonFontSize">13</sys:Double>
     <sys:Double x:Key="CapsLabelFontSize">11</sys:Double>
+
+    <!-- Rótulo vertical das abas do leque: diminui do tamanho base até o mínimo para caber. -->
+    <sys:Double x:Key="TabLabelFontSize">10</sys:Double>
+    <sys:Double x:Key="TabLabelMinFontSize">8</sys:Double>
     <sys:Double x:Key="HeadingFontSize">19</sys:Double>
     <sys:Double x:Key="EmptyStateTitleFontSize">15</sys:Double>
     <sys:Double x:Key="ListTitleFontSize">13</sys:Double>
@@ -59,7 +63,7 @@
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F5F6F8"/>
 
     <!-- Texto e contorno sobre a cor da nota, que vem dos dados. -->
-    <SolidColorBrush x:Key="NoteTabTitleBrush" Color="#A6222826"/>
+    <SolidColorBrush x:Key="NoteTabTitleBrush" Color="#CC6B6B6B"/>
     <SolidColorBrush x:Key="NoteTabDividerBrush" Color="#30222826"/>
     <SolidColorBrush x:Key="NoteCardBorderBrush" Color="#20000000"/>
     <SolidColorBrush x:Key="NoteCardFocusBorderBrush" Color="#31544B"/>
