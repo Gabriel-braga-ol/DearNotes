@@ -12,11 +12,12 @@ namespace DearNotes.Models
     {
         public static IReadOnlyList<string> Colors { get; } =
         [
-            "#B8E6D0",
-            "#F7D794",
-            "#D8C4F1",
-            "#F3B3B3",
-            "#A8D8EA"
+            "#A7E3CC",
+            "#FDD768",
+            "#FD9C7D",
+            "#A7D4FD",
+            "#D5C5FD",
+            "#D2488A"
         ];
 
         public static string DefaultColor => Colors[0];
