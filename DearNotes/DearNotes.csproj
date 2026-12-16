@@ -12,7 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="Fonts\Kalam-Regular.ttf" />
+    <Resource Include="Fonts\*.ttf" />
   </ItemGroup>
 
   <ItemGroup>

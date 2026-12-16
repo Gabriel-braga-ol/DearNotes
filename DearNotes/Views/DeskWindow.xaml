@@ -15,6 +15,8 @@
         Topmost="False"
         Loaded="Window_Loaded"
         FontFamily="{StaticResource UiFontFamily}"
+TextOptions.TextFormattingMode="Ideal"
+TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
 
@@ -107,8 +109,8 @@
                                            Margin="0,12,0,0"
                                            Text="{Binding Title,
                                                           Converter={StaticResource TabLabel}}"
-                                           FontSize="10"
-                                           FontWeight="SemiBold"
+                                           FontSize="{StaticResource CapsLabelFontSize}"
+                                           FontWeight="{StaticResource CapsLabelFontWeight}"
                                            Foreground="{StaticResource NoteTabTitleBrush}"
                                            TextAlignment="Right"
                                            TextTrimming="CharacterEllipsis"
@@ -133,18 +135,21 @@
 
                                 <TextBlock Grid.Row="0"
                                            Text="{Binding Title}"
-                                           FontSize="14"
-                                           FontWeight="SemiBold"
+                                           FontSize="{StaticResource NoteTitleFontSize}"
+                                           FontWeight="{StaticResource TitleFontWeight}"
                                            Foreground="{StaticResource TextStrongBrush}"
                                            TextTrimming="CharacterEllipsis"
                                            Margin="0,0,0,7"/>
 
                                 <TextBlock Grid.Row="1"
                                            Text="{Binding Content}"
-                                           FontFamily="{StaticResource NoteTextFontFamily}"
-                                           FontSize="12.5"
-                                           LineHeight="18"
-                                           Foreground="{StaticResource NotePreviewTextBrush}"
+                                           FontFamily="{StaticResource HandFontFamily}"
+                                           FontWeight="{StaticResource HandFontWeight}"
+                                           FontStyle="{StaticResource HandFontStyle}"
+                                           FontSize="{StaticResource DeskNoteBodyFontSize}"
+                                           LineHeight="{StaticResource DeskNoteBodyLineHeight}"
+                                           LineStackingStrategy="BlockLineHeight"
+                                           Foreground="{StaticResource HandTextBrush}"
                                            TextWrapping="Wrap"
                                            TextTrimming="CharacterEllipsis"/>
                             </Grid>
@@ -310,8 +315,8 @@
 
             <TextBlock Text="+"
                        Margin="0,-2,0,0"
-                       FontSize="17"
-                       FontWeight="Medium"
+                       FontSize="{StaticResource DeskAddGlyphFontSize}"
+                       FontWeight="{StaticResource ButtonFontWeight}"
                        Foreground="{StaticResource DeskAddGlyphBrush}"
                        IsHitTestVisible="False"/>
         </Button>

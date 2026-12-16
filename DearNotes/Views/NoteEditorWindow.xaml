@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:converters="clr-namespace:DearNotes.Views.Converters"
+        xmlns:behaviors="clr-namespace:DearNotes.Views.Behaviors"
         Title="{Binding OpenedNote.Title}"
         Width="420"
         Height="470"
@@ -12,6 +13,8 @@
         WindowStartupLocation="Manual"
         ShowInTaskbar="True"
         FontFamily="{StaticResource UiFontFamily}"
+TextOptions.TextFormattingMode="Ideal"
+TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         Opacity="0"
@@ -19,7 +22,6 @@
         PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
-        <converters:ShortDateConverter x:Key="ShortDate"/>
         <converters:RelativeTimeConverter x:Key="RelativeTime"/>
     </Window.Resources>
 
@@ -79,11 +81,11 @@
 
                             <TextBlock Text="⠿"
                                        Margin="0,-1,8,0"
-                                       FontSize="13"
+                                       FontSize="{StaticResource ChromeGlyphFontSize}"
                                        Foreground="{StaticResource EditorHeaderTextBrush}"/>
 
                             <TextBlock Text="DearNotes"
-                                       FontSize="11"
+                                       FontSize="{StaticResource ChromeLabelFontSize}"
                                        Foreground="{StaticResource EditorHeaderTextBrush}"/>
                         </StackPanel>
                     </Border>
@@ -132,7 +134,7 @@
                         </Button.Template>
 
                         <TextBlock Text="✕"
-                                   FontSize="13"
+                                   FontSize="{StaticResource ChromeGlyphFontSize}"
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    IsHitTestVisible="False"/>
                     </Button>
@@ -143,8 +145,8 @@
                          Text="{Binding Title,
                                         Mode=TwoWay,
                                         UpdateSourceTrigger=PropertyChanged}"
-                         FontSize="22"
-                         FontWeight="SemiBold"
+                         FontSize="{StaticResource NoteTitleFontSize}"
+                         FontWeight="{StaticResource TitleFontWeight}"
                          Foreground="{StaticResource TextStrongBrush}"
                          Background="Transparent"
                          BorderThickness="0"
@@ -167,9 +169,14 @@
                          Text="{Binding Content,
                                         Mode=TwoWay,
                                         UpdateSourceTrigger=PropertyChanged}"
-                         FontFamily="{StaticResource NoteTextFontFamily}"
-                         FontSize="14"
-                         Foreground="{StaticResource TextSecondaryBrush}"
+                         FontFamily="{StaticResource HandFontFamily}"
+                         FontWeight="{StaticResource HandFontWeight}"
+                         FontStyle="{StaticResource HandFontStyle}"
+                         TextBlock.LineHeight="{StaticResource DeskNoteBodyLineHeight}"
+                         TextBlock.LineStackingStrategy="BlockLineHeight"
+                         FontSize="{StaticResource DeskNoteBodyFontSize}"
+                         Foreground="{StaticResource HandTextBrush}"
+                         CaretBrush="{StaticResource HandTextBrush}"
                          Background="Transparent"
                          BorderThickness="0"
                          Padding="0"
@@ -179,6 +186,7 @@
                          VerticalContentAlignment="Top"
                          VerticalScrollBarVisibility="Hidden"
                          HorizontalScrollBarVisibility="Disabled"
+                         behaviors:OverflowFade.Height="{StaticResource NoteOverflowFadeHeight}"
                          AutomationProperties.Name="Conteúdo da nota"/>
 
                 <!-- Seletor da cor da nota, que também colore a janela. -->
@@ -190,34 +198,26 @@
                                                     RelativeSource={RelativeSource AncestorType=Window}}"
                               Tag="{Binding Color}"/>
 
-                <!-- Rodapé com o estado do salvamento automático. -->
-                <Grid Grid.Row="5"
-                      Margin="0,10,0,0">
-
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock Grid.Column="0"
-                               FontSize="11"
-                               Foreground="{StaticResource EditorMutedTextBrush}"
-                               TextTrimming="CharacterEllipsis">
-                        <Run Text="Atualizada em "/>
-                        <Run Text="{Binding UpdatedAt,
-                                           Converter={StaticResource ShortDate},
-                                           Mode=OneWay}"/>
-                        <Run Text="  ·  "/>
+                <!--
+                    Rodapé com o estado do salvamento automático. Em um WrapPanel,
+                    "Salva automaticamente" desce inteiro para a linha de baixo
+                    quando não cabe, em vez de cortar o tempo relativo.
+                -->
+                <WrapPanel Grid.Row="5"
+                           Margin="0,10,0,0">
+                    <TextBlock FontSize="{StaticResource MetadataFontSize}"
+                               Foreground="{StaticResource EditorMutedTextBrush}">
+                        <Run Text="Atualizada "/>
                         <Run Text="{Binding UpdatedAt,
                                            Converter={StaticResource RelativeTime},
                                            Mode=OneWay}"/>
+                        <Run Text="  ·  "/>
                     </TextBlock>
 
-                    <TextBlock Grid.Column="1"
-                               Text="Salva automaticamente"
-                               FontSize="11"
+                    <TextBlock Text="Salva automaticamente"
+                               FontSize="{StaticResource MetadataFontSize}"
                                Foreground="{StaticResource EditorMutedTextBrush}"/>
-                </Grid>
+                </WrapPanel>
             </Grid>
         </Border>
     </Grid>
