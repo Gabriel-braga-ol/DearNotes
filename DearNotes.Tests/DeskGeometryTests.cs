@@ -494,5 +494,104 @@ namespace DearNotes.Tests
 
             Assert.Equal((500 - DeskGeometry.AddButtonSize) / 2, top);
         }
+
+        [Fact]
+        public void ComputeTabLabelLength_ForCoveredCard_UsesVisibleStepMinusPadding()
+        {
+            double length = DeskGeometry.ComputeTabLabelLength(
+                index: 0,
+                count: 3,
+                step: 88,
+                cardHeight: 176);
+
+            Assert.Equal(88 - DeskGeometry.TabLabelEndPadding * 2, length);
+        }
+
+        [Fact]
+        public void ComputeTabLabelLength_ForLastCard_UsesWholeCardHeight()
+        {
+            double length = DeskGeometry.ComputeTabLabelLength(
+                index: 2,
+                count: 3,
+                step: 88,
+                cardHeight: 176);
+
+            Assert.Equal(176 - DeskGeometry.TabLabelEndPadding * 2, length);
+        }
+
+        [Fact]
+        public void ComputeTabLabelLength_WhenFanIsCompressed_FollowsSmallerStep()
+        {
+            double length = DeskGeometry.ComputeTabLabelLength(
+                index: 1,
+                count: 5,
+                step: 53,
+                cardHeight: 176);
+
+            Assert.Equal(53 - DeskGeometry.TabLabelEndPadding * 2, length);
+        }
+
+        [Fact]
+        public void ComputeTabLabelLength_WhenVisiblePartIsSmallerThanPadding_ReturnsZero()
+        {
+            double length = DeskGeometry.ComputeTabLabelLength(
+                index: 0,
+                count: 5,
+                step: 10,
+                cardHeight: 176);
+
+            Assert.Equal(0, length);
+        }
+
+        [Fact]
+        public void ComputeTabLabelLength_WithSingleCard_UsesWholeCardHeight()
+        {
+            double length = DeskGeometry.ComputeTabLabelLength(
+                index: 0,
+                count: 1,
+                step: 0,
+                cardHeight: 176);
+
+            Assert.Equal(176 - DeskGeometry.TabLabelEndPadding * 2, length);
+        }
+
+        [Fact]
+        public void ComputeTabLabelFontSize_WhenTextFitsAtBaseSize_KeepsBaseSize()
+        {
+            double fontSize = DeskGeometry.ComputeTabLabelFontSize(
+                fontSize => fontSize * 6,
+                availableLength: 72,
+                maxFontSize: 10,
+                minFontSize: 8,
+                fontSizeStep: 0.5);
+
+            Assert.Equal(10, fontSize);
+        }
+
+        [Fact]
+        public void ComputeTabLabelFontSize_WhenTextIsTooLong_ShrinksInHalfPixelSteps()
+        {
+            double fontSize = DeskGeometry.ComputeTabLabelFontSize(
+                fontSize => fontSize * 8,
+                availableLength: 72,
+                maxFontSize: 10,
+                minFontSize: 8,
+                fontSizeStep: 0.5);
+
+            Assert.Equal(9, fontSize);
+        }
+
+        [Fact]
+        public void ComputeTabLabelFontSize_WhenNothingFits_ReturnsMinimum()
+        {
+            double fontSize = DeskGeometry.ComputeTabLabelFontSize(
+                fontSize => fontSize * 20,
+                availableLength: 72,
+                maxFontSize: 10,
+                minFontSize: 8,
+                fontSizeStep: 0.5);
+
+            Assert.Equal(8, fontSize);
+        }
     }
 }
