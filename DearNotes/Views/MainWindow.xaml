@@ -15,7 +15,7 @@
         WindowStyle="None"
         ResizeMode="CanResize"
         Background="{StaticResource AppBackdropBrush}"
-        FontFamily="Segoe UI"
+        FontFamily="{StaticResource UiFontFamily}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         PreviewKeyDown="Window_PreviewKeyDown"
@@ -634,7 +634,8 @@
                                                     </TextBlock.Style>
                                                 </TextBlock>
 
-                                                <TextBlock FontSize="11.5"
+                                                <TextBlock FontFamily="{StaticResource NoteTextFontFamily}"
+                                                           FontSize="11.5"
                                                            Margin="0,2,0,0"
                                                            TextTrimming="CharacterEllipsis"
                                                            TextWrapping="NoWrap">
@@ -907,6 +908,7 @@
                                                             UpdateSourceTrigger=PropertyChanged,
                                                             TargetNullValue='',
                                                             FallbackValue=''}"
+                                             FontFamily="{StaticResource NoteTextFontFamily}"
                                              FontSize="14.5"
                                              AcceptsReturn="True"
                                              TextWrapping="Wrap"
@@ -921,6 +923,7 @@
                                              AutomationProperties.Name="Conteúdo da nota"/>
 
                                     <TextBlock Text="Comece a escrever…"
+                                               FontFamily="{StaticResource NoteTextFontFamily}"
                                                FontSize="14.5"
                                                Foreground="{StaticResource EditorMutedTextBrush}"
                                                IsHitTestVisible="False">

@@ -11,7 +11,7 @@
         Background="Transparent"
         WindowStartupLocation="Manual"
         ShowInTaskbar="True"
-        FontFamily="Segoe UI"
+        FontFamily="{StaticResource UiFontFamily}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         Opacity="0"
@@ -167,6 +167,7 @@
                          Text="{Binding Content,
                                         Mode=TwoWay,
                                         UpdateSourceTrigger=PropertyChanged}"
+                         FontFamily="{StaticResource NoteTextFontFamily}"
                          FontSize="14"
                          Foreground="{StaticResource TextSecondaryBrush}"
                          Background="Transparent"
