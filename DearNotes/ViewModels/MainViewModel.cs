@@ -46,9 +46,6 @@ namespace DearNotes.ViewModels
 
         public ICommand ChangeNoteColorCommand { get; }
 
-        private int PinnedNotesCount =>
-            Notes.Count(note => note.IsPinnedToDesk);
-
         public event PropertyChangedEventHandler? PropertyChanged;
 
         // A View usa este evento para rolar até a nota e devolver o foco ao título.
@@ -204,17 +201,6 @@ namespace DearNotes.ViewModels
         private void ToggleDeskPin()
         {
             if (SelectedNote is null) return;
-
-            if (!SelectedNote.IsPinnedToDesk &&
-                PinnedNotesCount >= Note.MaxDeskPinnedNotes)
-            {
-                dialogService.ShowInformation(
-                    $"Você pode fixar no máximo " +
-                    $"{Note.MaxDeskPinnedNotes} notas no Desk.",
-                    "DearNotes");
-
-                return;
-            }
 
             SelectedNote.IsPinnedToDesk =
                 !SelectedNote.IsPinnedToDesk;

@@ -17,13 +17,33 @@ namespace DearNotes.ViewModels
 
         private readonly IDialogService dialogService;
 
+        // Os filtros das janelas do leque e do baralho consultam estes
+        // conjuntos de referências; as notas continuam vindo do repositório.
+        private HashSet<Note> visibleNotes = new();
+        private HashSet<Note> previewNotes = new();
+
         private Note? openedNote;
         private bool isExpanded;
         private bool isOnRight = true;
+        private int firstVisibleIndex;
+        private int pinnedCount;
 
         public ObservableCollection<Note> Notes => repository.Notes;
 
+        /// <summary>
+        /// Todas as notas fixadas no Desk.
+        /// </summary>
         public ICollectionView DeskNotes { get; }
+
+        /// <summary>
+        /// Notas fixadas que o leque mostra agora, a partir da posição rolada.
+        /// </summary>
+        public ICollectionView VisibleDeskNotes { get; }
+
+        /// <summary>
+        /// Primeiras notas fixadas, representadas pelas pílulas do baralho.
+        /// </summary>
+        public ICollectionView DeckPreviewNotes { get; }
 
         public IReadOnlyList<string> NoteColors { get; } = NotePalette.Colors;
 
@@ -31,11 +51,29 @@ namespace DearNotes.ViewModels
         public bool IsExpanded => isExpanded;
         public bool IsOnRight => isOnRight;
 
+        public int FirstVisibleDeskNoteIndex => firstVisibleIndex;
+
+        /// <summary>
+        /// Notas fixadas que não cabem no leque de uma vez.
+        /// </summary>
+        public int HiddenDeskNotesCount =>
+            DeskNoteWindow.CountHiddenNotes(pinnedCount);
+
+        public bool HasHiddenDeskNotes => HiddenDeskNotesCount > 0;
+
+        /// <summary>
+        /// Notas fixadas depois da última carta visível do leque.
+        /// </summary>
+        public int DeskNotesAfterWindowCount =>
+            DeskNoteWindow.CountNotesAfter(firstVisibleIndex, pinnedCount);
+
         public ICommand CloseOpenedNoteCommand { get; }
 
         public ICommand CreateNoteCommand { get; }
 
         public ICommand ChangeNoteColorCommand { get; }
+
+        public ICommand ShowMoreDeskNotesCommand { get; }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -46,14 +84,27 @@ namespace DearNotes.ViewModels
             this.repository = repository;
             this.dialogService = dialogService;
 
+            UpdateWindowSets();
+
             DeskNotes = new ListCollectionView(Notes)
             {
                 Filter = item => item is Note note && note.IsPinnedToDesk
             };
 
+            VisibleDeskNotes = new ListCollectionView(Notes)
+            {
+                Filter = item => item is Note note && visibleNotes.Contains(note)
+            };
+
+            DeckPreviewNotes = new ListCollectionView(Notes)
+            {
+                Filter = item => item is Note note && previewNotes.Contains(note)
+            };
+
             CloseOpenedNoteCommand = new RelayCommand(CloseNote);
             CreateNoteCommand = new RelayCommand(CreateNote);
             ChangeNoteColorCommand = new RelayCommand<string>(ChangeNoteColor);
+            ShowMoreDeskNotesCommand = new RelayCommand(ShowMoreDeskNotes);
 
             repository.NoteChanged += OnNoteChanged;
             Notes.CollectionChanged += OnNotesCollectionChanged;
@@ -68,6 +119,12 @@ namespace DearNotes.ViewModels
 
         public void SetExpanded(bool expanded)
         {
+            bool expanding = expanded && !isExpanded && !DeskNotes.IsEmpty;
+
+            // Cada abertura do leque começa pelas primeiras notas, as mesmas
+            // que as pílulas do baralho representam.
+            if (expanding) ScrollDeskNotesTo(0);
+
             UpdateState(openedNote, expanded && !DeskNotes.IsEmpty);
         }
 
@@ -84,25 +141,69 @@ namespace DearNotes.ViewModels
             Notify(nameof(IsOnRight));
         }
 
+        /// <summary>
+        /// Rola o leque pelo número de cartas indicado.
+        /// </summary>
+        /// <returns>Se a janela de notas visíveis mudou.</returns>
+        public bool ScrollDeskNotes(int delta)
+        {
+            return ScrollDeskNotesTo(firstVisibleIndex + delta);
+        }
+
+        /// <summary>
+        /// Faz o leque começar pela nota fixada no índice indicado, ajustado
+        /// para que a janela continue cheia.
+        /// </summary>
+        /// <returns>Se a janela de notas visíveis mudou.</returns>
+        public bool ScrollDeskNotesTo(int firstIndex)
+        {
+            int clampedIndex = DeskNoteWindow.ClampFirstIndex(firstIndex, pinnedCount);
+
+            if (clampedIndex == firstVisibleIndex) return false;
+
+            firstVisibleIndex = clampedIndex;
+
+            RefreshWindow();
+
+            return true;
+        }
+
+        private void ShowMoreDeskNotes()
+        {
+            ScrollDeskNotesTo(DeskNoteWindow.ComputeNextPageFirstIndex(
+                firstVisibleIndex,
+                pinnedCount));
+        }
+
         private void CreateNote()
         {
-            if (DeskNotes.Cast<Note>().Count() >= Note.MaxDeskPinnedNotes)
-            {
-                dialogService.ShowInformation(
-                    $"Você pode fixar no máximo " +
-                    $"{Note.MaxDeskPinnedNotes} notas no Desk.",
-                    "DearNotes");
-
-                return;
-            }
-
             Note note = repository.CreateNote();
 
             note.IsPinnedToDesk = true;
 
             repository.SavePendingChanges();
 
+            RefreshPinnedNotes();
+            ScrollToShow(note);
+
             UpdateState(note, expanded: true);
+        }
+
+        private void ScrollToShow(Note note)
+        {
+            int pinnedIndex = PinnedNotes().IndexOf(note);
+
+            if (pinnedIndex < 0 ||
+                DeskNoteWindow.IsVisible(pinnedIndex, firstVisibleIndex, pinnedCount))
+            {
+                return;
+            }
+
+            int firstIndex = pinnedIndex < firstVisibleIndex
+                ? pinnedIndex
+                : pinnedIndex - DeskNoteWindow.MaxVisibleNotes + 1;
+
+            ScrollDeskNotesTo(firstIndex);
         }
 
         private void ChangeNoteColor(string color)
@@ -133,7 +234,7 @@ namespace DearNotes.ViewModels
             if (string.IsNullOrEmpty(propertyName) ||
                 propertyName == nameof(Note.IsPinnedToDesk))
             {
-                DeskNotes.Refresh();
+                RefreshPinnedNotes();
                 ValidateState();
             }
         }
@@ -142,7 +243,85 @@ namespace DearNotes.ViewModels
             object? sender,
             NotifyCollectionChangedEventArgs e)
         {
+            RefreshWindow();
             ValidateState();
+        }
+
+        private void RefreshPinnedNotes()
+        {
+            DeskNotes.Refresh();
+            RefreshWindow();
+        }
+
+        /// <summary>
+        /// Recalcula as notas do leque e do baralho e só renova as vistas cujo
+        /// conteúdo mudou, para não recriar as cartas a cada nota nova solta.
+        /// </summary>
+        private void RefreshWindow()
+        {
+            int previousAfterCount = DeskNotesAfterWindowCount;
+            int previousHiddenCount = HiddenDeskNotesCount;
+            int previousFirstIndex = firstVisibleIndex;
+
+            (bool visibleChanged, bool previewChanged) = UpdateWindowSets();
+
+            if (visibleChanged) VisibleDeskNotes.Refresh();
+
+            if (previewChanged) DeckPreviewNotes.Refresh();
+
+            NotifyWindowCounts(previousFirstIndex, previousAfterCount, previousHiddenCount);
+        }
+
+        private (bool VisibleChanged, bool PreviewChanged) UpdateWindowSets()
+        {
+            List<Note> pinnedNotes = PinnedNotes();
+
+            pinnedCount = pinnedNotes.Count;
+            firstVisibleIndex = DeskNoteWindow.ClampFirstIndex(firstVisibleIndex, pinnedCount);
+
+            var nextVisibleNotes = pinnedNotes
+                .Skip(firstVisibleIndex)
+                .Take(DeskNoteWindow.MaxVisibleNotes)
+                .ToHashSet();
+
+            var nextPreviewNotes = pinnedNotes
+                .Take(DeskNoteWindow.MaxVisibleNotes)
+                .ToHashSet();
+
+            bool visibleChanged = !visibleNotes.SetEquals(nextVisibleNotes);
+            bool previewChanged = !previewNotes.SetEquals(nextPreviewNotes);
+
+            visibleNotes = nextVisibleNotes;
+            previewNotes = nextPreviewNotes;
+
+            return (visibleChanged, previewChanged);
+        }
+
+        private List<Note> PinnedNotes()
+        {
+            return Notes.Where(note => note.IsPinnedToDesk).ToList();
+        }
+
+        private void NotifyWindowCounts(
+            int previousFirstIndex,
+            int previousAfterCount,
+            int previousHiddenCount)
+        {
+            if (previousFirstIndex != firstVisibleIndex)
+            {
+                Notify(nameof(FirstVisibleDeskNoteIndex));
+            }
+
+            if (previousAfterCount != DeskNotesAfterWindowCount)
+            {
+                Notify(nameof(DeskNotesAfterWindowCount));
+            }
+
+            if (previousHiddenCount != HiddenDeskNotesCount)
+            {
+                Notify(nameof(HiddenDeskNotesCount));
+                Notify(nameof(HasHiddenDeskNotes));
+            }
         }
 
         private void ValidateState()

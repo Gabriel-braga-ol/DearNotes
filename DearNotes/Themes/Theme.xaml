@@ -48,6 +48,9 @@
     <sys:Double x:Key="ChromeLabelFontSize">11</sys:Double>
     <sys:Double x:Key="ChromeGlyphFontSize">13</sys:Double>
     <sys:Double x:Key="DeskAddGlyphFontSize">17</sys:Double>
+    <!-- Bloco "+N mais" do leque e contagem de notas restantes abaixo das pílulas do baralho. -->
+    <sys:Double x:Key="DeskMoreNotesFontSize">12</sys:Double>
+    <sys:Double x:Key="DeskHiddenCountFontSize">9</sys:Double>
 
     <!-- Cores de papel: usadas por mais de uma janela ou que representam a identidade do app. -->
     <SolidColorBrush x:Key="AccentBrush" Color="#31544B"/>

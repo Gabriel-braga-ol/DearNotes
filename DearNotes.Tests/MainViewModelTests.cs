@@ -1,7 +1,7 @@
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using DearNotes.Models;
+using DearNotes.Services;
 using DearNotes.ViewModels;
 
 namespace DearNotes.Tests
@@ -59,12 +59,12 @@ namespace DearNotes.Tests
         }
 
         [Fact]
-        public void ToggleDeskPin_WhenLimitReached_ShowsInformationAndKeepsNoteUnpinned()
+        public void ToggleDeskPin_WhenFanIsFull_PinsNoteWithoutWarning()
         {
             var repository = new FakeNotesRepository();
             var dialogs = new RecordingDialogService();
 
-            for (int index = 0; index < Note.MaxDeskPinnedNotes; index++)
+            for (int index = 0; index < DeskNoteWindow.MaxVisibleNotes; index++)
             {
                 repository.Notes.Add(
                     CreateNote($"Fixada {index}", string.Empty, isPinned: true));
@@ -80,12 +80,9 @@ namespace DearNotes.Tests
 
             viewModel.ToggleDeskPinCommand.Execute(null);
 
-            Assert.False(candidate.IsPinnedToDesk);
-            Assert.Single(dialogs.Information);
-            Assert.Contains(
-                Note.MaxDeskPinnedNotes.ToString(CultureInfo.InvariantCulture),
-                dialogs.Information[0].Message);
-            Assert.Equal(savesBeforeToggle, repository.SavePendingChangesCalls);
+            Assert.True(candidate.IsPinnedToDesk);
+            Assert.Empty(dialogs.Information);
+            Assert.Equal(savesBeforeToggle + 1, repository.SavePendingChangesCalls);
         }
 
         [Fact]

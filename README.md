@@ -25,10 +25,10 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Registro de falhas inesperadas em `%LocalAppData%\DearNotes\logs\app.log`, sem registrar o conteúdo das notas.
 - Execução em instância única: uma segunda abertura apenas informa que o aplicativo já está em execução.
 - Migração automática das notas da instalação anterior (`SideNotes`) na primeira execução, preservando os arquivos originais.
-- Fixação de até oito notas no Desk, compartilhadas com o modo Janela.
-- Baralho lateral discreto, com uma pílula na cor de cada nota fixada, que abre o leque ao aproximar o ponteiro: as notas entram como telhas sobrepostas, uma 45 ms depois da outra, cada uma com sua cor e uma aba vertical com o nome. O nome, em Inter, caixa alta e peso 600, lido de baixo para cima, ocupa a parte da aba que não fica coberta pela carta seguinte, com 8 px de folga em cada ponta: começa em 10 px e diminui de 0,5 em 0,5 px, até 8 px, para que títulos curtos e médios caibam inteiros; títulos mais longos são cortados com um leve esmaecimento no fim. O encaixe é refeito quando o título muda, quando uma nota entra ou sai do Desk e quando o Desk muda de tamanho.
+- Fixação de quantas notas quiser no Desk, compartilhadas com o modo Janela. O leque mostra oito de cada vez; as demais ficam atrás do bloco **+N mais**, ao lado do botão **+**, e podem ser percorridas pela roda do mouse, pelo próprio bloco ou pelo teclado. A janela principal continua mostrando todas as notas.
+- Baralho lateral discreto, com uma pílula na cor de cada uma das oito primeiras notas fixadas (e a contagem **+N** das demais logo abaixo), que abre o leque ao aproximar o ponteiro: as notas entram como telhas sobrepostas, uma 45 ms depois da outra, cada uma com sua cor e uma aba vertical com o nome. O nome, em Inter, caixa alta e peso 600, lido de baixo para cima, ocupa a parte da aba que não fica coberta pela carta seguinte, com 8 px de folga em cada ponta: começa em 10 px e diminui de 0,5 em 0,5 px, até 8 px, para que títulos curtos e médios caibam inteiros; títulos mais longos são cortados com um leve esmaecimento no fim. O encaixe é refeito quando o título muda, quando uma nota entra ou sai do Desk e quando o Desk muda de tamanho.
 - Carta escolhida no leque desliza para fora do baralho em tamanho completo, com título e texto.
-- Criação de nota direto do Desk: o botão **+** cria a nota já fixada e abre o editor, respeitando o limite de oito notas.
+- Criação de nota direto do Desk: o botão **+** cria a nota já fixada, rola o leque até ela quando necessário e abre o editor.
 - Editor do Desk em janela própria, com salvamento automático independente da seleção na janela principal.
 - Janela do editor aberta no mesmo monitor do Desk, arrastável pela barra superior e fechada junto com o Desk. O rodapé mostra "Atualizada há X · Salva automaticamente" e, quando não cabe em uma linha, passa "Salva automaticamente" para a linha de baixo em vez de cortar o texto. Quando o texto da nota passa da altura do editor, os últimos 40 px esmaecem, para que a última linha visível não pareça cortada; o efeito some em notas curtas e ao rolar até o fim, e o seletor de cor e o rodapé ficam fora dele.
 - Seletor de cor no rodapé dos editores da janela principal e do Desk: escolher uma das cores da paleta muda a cor do cartão e da nota em todas as telas; a cor atual fica destacada por um anel. Notas criadas com cores de versões anteriores da paleta mantêm a cor salva, sem amostra destacada, até que outra cor seja escolhida.
@@ -109,14 +109,15 @@ Criar uma nota limpa a busca e o filtro **No Desk** para que a nova anotação f
 
 ### Modo Desk
 
-1. Selecione uma nota na janela principal e use a ação de fixar no Desk, ou use o botão **+** do Desk para criar uma nota já fixada e abrir o editor. É possível manter até oito notas fixadas; com oito, as cartas do leque ficam mais sobrepostas para caber na altura do Desk.
-2. Recolhido, o Desk é uma faixa fina encostada na borda da tela, com uma pílula na cor de cada nota fixada. Aproxime o ponteiro dela para abrir o leque: as notas entram como telhas sobrepostas, de cima para baixo, uma 45 ms depois da outra, mostrando apenas a aba vertical com o nome. O botão **+** aparece logo abaixo da última carta. Clicar na faixa também abre o leque. Sem notas fixadas, a faixa dá lugar ao botão **+**.
-3. Passe o mouse sobre uma aba para escolher a nota: a carta desliza para fora do baralho em tamanho completo, com título e texto. Ela continua aberta enquanto o ponteiro estiver sobre ela; subir ou descer pela coluna de abas troca a carta escolhida, e sair do Desk a devolve ao lugar. Clique nela para abrir a janela do editor, que entra deslizando a partir do lado do Desk. Clicar na carta da nota já aberta traz o editor de volta à frente.
-4. Edite o título e o conteúdo. Use as bolinhas de cor na parte inferior para mudar a cor da janela; a nova cor vale para a nota em todas as telas e é salva automaticamente. A janela abre centralizada no mesmo monitor do Desk, pode ser arrastada pela barra superior e salva automaticamente, mesmo quando outra nota está selecionada na janela principal.
-5. Use o botão **✕** ou **Escape** para fechar o editor. O leque recolhe após uma pequena pausa ao retirar o mouse; a nota aberta permanece no editor.
-6. Mantenha o botão direito pressionado sobre qualquer parte do Desk (faixa de pílulas, abas ou cartas) e arraste para ajustar a altura, mudar de lado ou levar o Desk para outro monitor. Ao soltar, ele se encaixa na lateral da tela onde está o cursor e salva o monitor e a posição.
+1. Selecione uma nota na janela principal e use a ação de fixar no Desk, ou use o botão **+** do Desk para criar uma nota já fixada e abrir o editor. Não há limite de notas fixadas. O leque mostra até oito cartas de cada vez; com oito, elas ficam mais sobrepostas para caber na altura do Desk.
+2. Recolhido, o Desk é uma faixa fina encostada na borda da tela, com uma pílula na cor de cada uma das oito primeiras notas fixadas; com mais notas, a faixa mostra **+N** abaixo das pílulas. Aproxime o ponteiro dela para abrir o leque: as notas entram como telhas sobrepostas, de cima para baixo, uma 45 ms depois da outra, mostrando apenas a aba vertical com o nome. O botão **+** aparece logo abaixo da última carta. Clicar na faixa também abre o leque. Sem notas fixadas, a faixa dá lugar ao botão **+**. O leque sempre abre a partir das primeiras notas.
+3. Com mais de oito notas fixadas, o bloco **+N mais** aparece ao lado do botão **+** e indica quantas notas vêm depois da última carta. Clique nele para ver as próximas oito; depois da última, ele vira **Voltar ao início**. Com o leque aberto, a roda do mouse rola as cartas de uma em uma.
+4. Passe o mouse sobre uma aba para escolher a nota: a carta desliza para fora do baralho em tamanho completo, com título e texto. Ela continua aberta enquanto o ponteiro estiver sobre ela; subir ou descer pela coluna de abas troca a carta escolhida, e sair do Desk a devolve ao lugar. Clique nela para abrir a janela do editor, que entra deslizando a partir do lado do Desk. Clicar na carta da nota já aberta traz o editor de volta à frente.
+5. Edite o título e o conteúdo. Use as bolinhas de cor na parte inferior para mudar a cor da janela; a nova cor vale para a nota em todas as telas e é salva automaticamente. A janela abre centralizada no mesmo monitor do Desk, pode ser arrastada pela barra superior e salva automaticamente, mesmo quando outra nota está selecionada na janela principal.
+6. Use o botão **✕** ou **Escape** para fechar o editor. O leque recolhe após uma pequena pausa ao retirar o mouse; a nota aberta permanece no editor.
+7. Mantenha o botão direito pressionado sobre qualquer parte do Desk (faixa de pílulas, abas ou cartas) e arraste para ajustar a altura, mudar de lado ou levar o Desk para outro monitor. Ao soltar, ele se encaixa na lateral da tela onde está o cursor e salva o monitor e a posição.
 
-Também é possível operar o Desk pelo teclado. Com o foco no baralho, **Enter** ou **Espaço** abre e recolhe o leque, e **Escape** o recolhe. Com o leque aberto, use **Tab** ou as setas para percorrer as cartas (a carta com o foco desliza para fora do baralho, como no hover), **Enter** ou **Espaço** para abrir a nota e **Escape** para recolher o leque e devolver o foco ao baralho. O foco atual é indicado por um contorno no baralho e na carta.
+Também é possível operar o Desk pelo teclado. Com o foco no baralho, **Enter** ou **Espaço** abre e recolhe o leque, e **Escape** o recolhe. Com o leque aberto, use **Tab** ou as setas para percorrer as cartas (a carta com o foco desliza para fora do baralho, como no hover; nas pontas do leque, as setas rolam para as notas seguintes ou anteriores e, depois da última nota fixada, voltam à primeira), **Enter** ou **Espaço** para abrir a nota e **Escape** para recolher o leque e devolver o foco ao baralho. O foco atual é indicado por um contorno no baralho e na carta.
 
 Uma nota aberta permanece no editor ao retirar o mouse. Desafixar ou excluir essa nota pela janela principal fecha o editor. Ao fechar a janela principal, as janelas do Desk e do editor também são fechadas.
 
@@ -199,27 +200,29 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `DearNotes/App.xaml` e `DearNotes/App.xaml.cs` | Inicialização da criptografia, do repositório compartilhado e dos ViewModels, garantia de instância única, tratamento global de falhas, criação das janelas e encerramento dos serviços. |
-| `DearNotes.Core/Models/Note.cs` | Dados da nota, incluindo identificador, datas, fixação no Desk, limite de notas fixadas e notificações de alteração. |
+| `DearNotes.Core/Models/Note.cs` | Dados da nota, incluindo identificador, datas, fixação no Desk e notificações de alteração. |
 | `DearNotes.Core/Models/NotePalette.cs` | Paleta de cores das notas, usada na atribuição automática e nos seletores de cor dos editores, que só aceitam cores dela. |
 | `DearNotes.Core/Models/NotesDocument.cs` | Documento versionado que envolve a lista de notas em `notes.json`. |
 | `DearNotes.Core/Models/NoteDocument.cs` | Representação persistida de uma nota, com identificador, conteúdo, cor, fixação e datas. |
 | `DearNotes.Core/Models/DeskPosition.cs` | Identificador do monitor, lado e posição vertical do Desk. |
 | `DearNotes/ViewModels/MainViewModel.cs` | Seleção, busca, filtro do Desk, contagem de notas visíveis e ações da janela principal, incluindo a confirmação de exclusão e a delegação da criação e do salvamento ao repositório. |
-| `DearNotes/ViewModels/DeskViewModel.cs` | Visão das notas fixadas, estado do Desk, criação de nota direto do Desk e transições de abertura, fechamento, expansão e mudança de lado. |
+| `DearNotes/ViewModels/DeskViewModel.cs` | Visões das notas fixadas (todas, as do leque a partir da posição rolada e as primeiras, representadas pelas pílulas), rolagem do leque, estado do Desk, criação de nota direto do Desk e transições de abertura, fechamento, expansão e mudança de lado. |
 | `DearNotes/Views/MainWindow.xaml` | Layout, estilos e bindings da interface, incluindo a moldura personalizada, a lista lateral, os chips de filtro e o editor em cartão. |
 | `DearNotes/Views/MainWindow.xaml.cs` | Interações visuais, foco, atalhos e botões de minimizar, maximizar e fechar da janela principal. |
 | `DearNotes/Views/Converters/RelativeTimeConverter.cs`, `ShortDateConverter.cs` e `PreviewTextConverter.cs` | Conversores de apresentação da lista e do editor: tempo relativo, data curta e prévia do conteúdo em uma linha. |
 | `DearNotes/Views/Converters/TabLabelConverter.cs` | Título da nota em maiúsculas e em uma linha para a aba vertical das cartas do Desk. |
+| `DearNotes/Views/Converters/MoreNotesLabelConverter.cs` | Texto do bloco **+N mais** do leque, ou **Voltar ao início** quando não há notas depois da última carta. |
 | `DearNotes/Views/Converters/DeskFilterConverter.cs` | Liga os chips **Todas** e **No Desk** ao estado de filtro do ViewModel. |
 | `DearNotes/Views/Converters/ColorMatchConverter.cs` | Indica qual amostra do seletor corresponde à cor atual da nota. |
 | `DearNotes/Views/Behaviors/TabLabelFit.cs` | Encaixa o nome na aba vertical das cartas do leque: mede o texto, diminui a fonte até caber e corta com esmaecimento quando nem o mínimo cabe. |
 | `DearNotes/Views/Behaviors/OverflowFade.cs` | Esmaece a base do campo de texto do editor do Desk enquanto houver texto escondido abaixo da área visível. |
 | `DearNotes/Views/DeskWindow.xaml` e `DearNotes/Views/DeskWindow.xaml.cs` | Baralho lateral, cartas do leque, eventos de mouse, mensagens do Windows, posicionamento do editor e ciclo de vida da janela. |
-| `DearNotes/Views/DeskLayoutService.cs` | Estado de posicionamento do Desk: monitor atual, lado, largura, posição vertical, encaixe, passo e altura disponível das cartas do leque, posição da faixa de pílulas e do botão **+**, e persistência da posição. |
+| `DearNotes/Views/DeskLayoutService.cs` | Estado de posicionamento do Desk: monitor atual, lado, largura, posição vertical, encaixe, passo e altura disponível das cartas do leque, posição da faixa de pílulas e do rodapé do leque (botão **+** e bloco **+N mais**, encaixados do lado da borda), e persistência da posição. |
 | `DearNotes/Views/DeskDragController.cs` | Arraste do Desk com o botão direito, a partir de qualquer parte dele: captura do mouse, deslocamento, escolha do monitor, lado e recuperação de falhas do Win32. |
 | `DearNotes/Views/DeskFanAnimator.cs` | Abertura e recolhimento do leque, entrada das telhas com 45 ms de intervalo, deslize da carta escolhida, transições do baralho e do botão **+**, largura da janela e atraso de recolhimento ao sair do Desk. |
 | `DearNotes/Views/DeskKeyboardNavigator.cs` | Atalhos e navegação por teclado do Desk: abertura e recolhimento do leque, abertura de notas e retorno do foco ao baralho. |
 | `DearNotes/Views/NoteEditorWindow.xaml` e `DearNotes/Views/NoteEditorWindow.xaml.cs` | Janela do editor aberta pelo Desk, com entrada animada na direção do baralho, posicionada no monitor atual e arrastável pela barra superior. |
+| `DearNotes.Core/Services/DeskNoteWindow.cs` | Regras puras da janela de notas do leque: oito notas visíveis, limites da rolagem, notas restantes e avanço por página com volta ao início. |
 | `DearNotes.Core/Services/DeskGeometry.cs` | Cálculos puros de encaixe, posição vertical normalizada, escolha de lado, disposição do leque (aba visível, deslize da carta, escolha da carta pela posição do ponteiro e posição do botão **+**), centralização do editor e posição do arraste. |
 | `DearNotes.Core/Services/NotesAutoSaver.cs` | Fila de gravação em segundo plano: mantém uma escrita por vez e substitui o snapshot pendente pelo mais recente. |
 | `DearNotes.Core/Services/INoteStore.cs` e `NoteStorage.cs` | Contrato e implementação da leitura, validação, migração do formato antigo, criptografia do envelope e gravação do arquivo de notas. |
@@ -248,7 +251,8 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/NoteTests.cs` | Identidade, datas, notificação de atualização e independência das cópias usadas pelo autosave. |
 | `DearNotes.Tests/NotePaletteTests.cs` | Cores distintas, cor padrão da nota, comparação sem diferenciar maiúsculas e repetição cíclica da paleta. |
 | `DearNotes.Tests/ThemeFontsTests.cs` | Fontes do tema carregadas dos arquivos embutidos, sem cair na alternativa do sistema: Inter com pesos reais, Patrick Hand e as manuscritas alternativas. |
-| `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca, filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos e estado do leque. |
+| `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca, filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos, estado do leque e rolagem das notas fixadas além das oito visíveis. |
+| `DearNotes.Tests/DeskNoteWindowTests.cs` | Limites da janela de notas do leque, contagem das notas restantes e avanço por página. |
 | `DearNotes.Tests/FakeNotesRepository.cs` e `RecordingDialogService.cs` | Dublês de `INotesRepository` e `IDialogService` usados nos testes de ViewModel. |
 | `DearNotes/app.manifest` | Configuração de reconhecimento de DPI por monitor (`PerMonitorV2`). |
 | `AGENTS.md` | Regras de arquitetura, convenções de código, comandos e restrições; deve ser consultado antes de alterar o projeto. |
@@ -269,7 +273,7 @@ A janela principal combina o `WindowChrome` declarado no XAML, responsável por 
 - [ ] Refinar o comportamento da busca durante a edição de notas.
 - [x] Melhorar o design do modo Janela.
 - [x] Compartilhar as mesmas notas entre os modos **Desk** e Janela.
-- [x] Permitir selecionar até oito notas para exibição no Desk.
+- [x] Fixar quantas notas quiser no Desk, com oito visíveis no leque de cada vez e o bloco **+N mais** para as demais.
 - [x] Permitir arrastar o Desk entre monitores e os lados esquerdo e direito da tela.
 - [x] Respeitar a área útil do monitor escolhido e o espaço ocupado pela barra de tarefas.
 - [x] Recuperar o Desk no monitor principal quando a tela utilizada for desconectada.

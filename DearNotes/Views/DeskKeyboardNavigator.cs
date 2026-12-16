@@ -10,7 +10,8 @@ namespace DearNotes.Views
 {
     /// <summary>
     /// Navegação por teclado do Desk: abertura e recolhimento do leque,
-    /// abertura de notas, foco entre as cartas e retorno ao baralho.
+    /// abertura de notas, foco entre as cartas, rolagem do leque nas pontas
+    /// e retorno ao baralho.
     /// </summary>
     internal sealed class DeskKeyboardNavigator
     {
@@ -117,9 +118,40 @@ namespace DearNotes.Views
 
             if (index < 0) return;
 
-            int nextIndex = (index + delta + count) % count;
+            int nextIndex = index + delta;
 
-            FocusNote(nextIndex);
+            if (nextIndex >= 0 && nextIndex < count)
+            {
+                FocusNote(nextIndex);
+            }
+            else if (viewModel.ScrollDeskNotes(delta))
+            {
+                // A nota que estava além da ponta entra no mesmo lugar da carta focada.
+                FocusNoteDelayed(index);
+            }
+            else
+            {
+                WrapFocus(forward: delta > 0, count);
+            }
+        }
+
+        /// <summary>
+        /// Depois da última nota fixada, volta à primeira, e vice-versa,
+        /// rolando o leque quando a outra ponta não está visível.
+        /// </summary>
+        private void WrapFocus(bool forward, int count)
+        {
+            int firstIndex = forward ? 0 : int.MaxValue;
+            int focusIndex = forward ? 0 : count - 1;
+
+            if (viewModel.ScrollDeskNotesTo(firstIndex))
+            {
+                FocusNoteDelayed(focusIndex);
+            }
+            else
+            {
+                FocusNote(focusIndex);
+            }
         }
 
         private void FocusNoteDelayed(int index)

@@ -21,7 +21,11 @@ namespace DearNotes.Views
 
         private readonly ItemsControl fanCards;
 
+        private readonly FrameworkElement deskFooter;
+
         private readonly FrameworkElement addNoteButton;
+
+        private readonly FrameworkElement moreNotesButton;
 
         private readonly IScreenService screenService;
 
@@ -39,7 +43,9 @@ namespace DearNotes.Views
             Window window,
             FrameworkElement deskHandle,
             ItemsControl fanCards,
+            FrameworkElement deskFooter,
             FrameworkElement addNoteButton,
+            FrameworkElement moreNotesButton,
             IScreenService screenService,
             IDeskPositionStore positionStore,
             double preferredHeight)
@@ -47,7 +53,9 @@ namespace DearNotes.Views
             this.window = window;
             this.deskHandle = deskHandle;
             this.fanCards = fanCards;
+            this.deskFooter = deskFooter;
             this.addNoteButton = addNoteButton;
+            this.moreNotesButton = moreNotesButton;
             this.screenService = screenService;
             this.positionStore = positionStore;
             this.preferredHeight = preferredHeight;
@@ -103,7 +111,14 @@ namespace DearNotes.Views
                 : HorizontalAlignment.Left;
 
             deskHandle.HorizontalAlignment = alignment;
-            addNoteButton.HorizontalAlignment = alignment;
+            deskFooter.HorizontalAlignment = alignment;
+
+            // O botão + fica na coluna das abas, junto da borda; o bloco das
+            // notas restantes encosta nele, do lado de dentro da tela.
+            Dock footerDock = isOnRight ? Dock.Right : Dock.Left;
+
+            DockPanel.SetDock(addNoteButton, footerDock);
+            DockPanel.SetDock(moreNotesButton, footerDock);
 
             // Centralizar o baralho na mesma faixa do leque mantém as pílulas
             // na altura em que as cartas vão surgir.
@@ -219,7 +234,7 @@ namespace DearNotes.Views
                 isOnRight,
                 DeskGeometry.ExpandedWidth);
 
-            PositionAddButton(count, isOnRight);
+            PositionFooter(count, isOnRight);
 
             for (int i = 0; i < count; i++)
             {
@@ -260,7 +275,7 @@ namespace DearNotes.Views
                 currentIndex);
         }
 
-        private void PositionAddButton(int count, bool isOnRight)
+        private void PositionFooter(int count, bool isOnRight)
         {
             double top = DeskGeometry.ComputeAddButtonTop(
                 count,
@@ -276,7 +291,7 @@ namespace DearNotes.Views
             addNoteButton.Width = DeskGeometry.AddButtonSize;
             addNoteButton.Height = DeskGeometry.AddButtonSize;
 
-            addNoteButton.Margin = isOnRight
+            deskFooter.Margin = isOnRight
                 ? new Thickness(0, top, sideInset, 0)
                 : new Thickness(sideInset, top, 0, 0);
         }
