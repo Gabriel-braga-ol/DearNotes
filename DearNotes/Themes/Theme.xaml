@@ -99,6 +99,8 @@
     <SolidColorBrush x:Key="AppTextMutedBrush" Color="#867D6E"/>
     <SolidColorBrush x:Key="NoteListPreviewTextBrush" Color="#6B6B6B"/>
     <SolidColorBrush x:Key="HandTextBrush" Color="#3A3A3A"/>
+    <!-- Sinal de marcado das caixas de checklist; borda e fundo vêm da cor da nota. -->
+    <SolidColorBrush x:Key="ChecklistCheckBrush" Color="#555555"/>
 
     <SolidColorBrush x:Key="EditorSurfaceBrush" Color="#FBF7EF"/>
     <SolidColorBrush x:Key="EditorSurfaceBorderBrush" Color="#EEE6D9"/>

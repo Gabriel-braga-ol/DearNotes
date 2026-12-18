@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:converters="clr-namespace:DearNotes.Views.Converters"
+        xmlns:behaviors="clr-namespace:DearNotes.Views.Behaviors"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         mc:Ignorable="d"
         Title="DearNotes"
@@ -869,11 +870,14 @@ TextOptions.TextRenderingMode="Grayscale"
 
                                 <Grid Grid.Row="1">
                                     <TextBox x:Name="ContentTextBox"
+                                             Style="{StaticResource NoteContentTextBoxStyle}"
                                              Text="{Binding SelectedNote.Content,
                                                             Mode=TwoWay,
                                                             UpdateSourceTrigger=PropertyChanged,
+                                                            Converter={StaticResource ChecklistText},
                                                             TargetNullValue='',
                                                             FallbackValue=''}"
+                                             behaviors:ChecklistEditor.NoteColor="{Binding SelectedNote.Color}"
                                              FontFamily="{StaticResource HandFontFamily}"
                                              FontWeight="{StaticResource HandFontWeight}"
                                              FontStyle="{StaticResource HandFontStyle}"

@@ -59,6 +59,7 @@ DearNotes/
   Themes/
     Theme.xaml              # Paleta de brushes e tokens de tipografia, carregada em App.xaml
     NoteColorPicker.xaml    # Estilo do seletor de cor dos dois editores
+    NoteTextEditor.xaml     # Campo de texto das notas com a camada da checklist
   Views/
     MainWindow.xaml(.cs)    # Moldura, lista, busca, filtros e editor da janela principal
     DeskWindow.xaml(.cs)    # Baralho lateral, cartas do leque e ciclo de vida
@@ -76,7 +77,9 @@ DearNotes/
       MoreNotesLabelConverter.cs # Texto do bloco "+N mais" do leque
       ColorMatchConverter.cs # Destaque da cor atual no seletor
       SwatchOutlineConverter.cs # Contorno da amostra: a própria cor, mais escura
+      ChecklistTextConverter.cs # Conteúdo da nota entre markdown e marcadores do editor
     Behaviors/
+      ChecklistEditor.cs     # Atalhos e edição da checklist no campo de texto
       OverflowFade.cs        # Esmaecimento da base do texto que passa da área visível
       TabLabelFit.cs         # Encaixe do nome na parte visível da aba das cartas do leque
   Services/
@@ -93,6 +96,11 @@ DearNotes.Core/
     Note.cs                 # Dados da nota, fixação no Desk e notificações
     NotePalette.cs          # Paleta de cores das notas (atribuição e seletor)
     ColorShading.cs         # Escurecimento de cores #RRGGBB (contorno do seletor)
+    ChecklistText.cs        # Regras de texto da checklist (markdown, marcador e atalhos)
+    ChecklistPalette.cs     # Cores da caixa de seleção a partir da cor da nota
+    ChecklistState.cs       # Estado de uma linha (sem item, desmarcado, marcado)
+    ChecklistEdit.cs        # Alterações de uma operação da checklist e cursor
+    TextEdit.cs             # Substituição de um trecho do texto
     NoteDocument.cs         # Representação persistida de uma nota
     NotesDocument.cs        # Documento versionado de notes.json
     DeskPosition.cs         # Monitor, lado e posição vertical do Desk
@@ -122,6 +130,8 @@ DearNotes.Tests/
   NoteTests.cs              # Identidade, metadados e cópia para o autosave
   NotePaletteTests.cs       # Paleta de cores das notas
   ColorShadingTests.cs      # Escurecimento de cores do contorno do seletor
+  ChecklistTextTests.cs     # Regras de texto e atalhos da checklist
+  ChecklistPaletteTests.cs  # Cores da caixa de seleção da checklist
   ThemeFontsTests.cs        # Fontes do tema resolvidas a partir dos arquivos embutidos
   MainViewModelTests.cs     # Busca, filtros, fixação, exclusão, fechamento e avisos
   DeskViewModelTests.cs     # Notas fixadas, criação, abertura, rolagem e estado do leque
@@ -145,6 +155,7 @@ Limites conhecidos: o leque do Desk mostra no máximo **8 notas** de cada vez (n
 - **Ações e avisos:** botões disparam `ICommand` expostos pelo ViewModel, não `Click` no code-behind. Mensagens e confirmações ao usuário passam por `IDialogService`; ViewModels e Views não chamam `MessageBox` diretamente. Exclusões pedem confirmação no ViewModel, inclusive quando disparadas por atalho.
 - **Tema:** cores e brushes compartilhados ficam em `Themes/Theme.xaml` e são referenciados por `StaticResource`. A cor individual da nota continua vindo dos dados (`Note.Color`).
 - **Tipografia:** famílias, pesos, tamanhos e alturas de linha são tokens em `Themes/Theme.xaml` (`*FontFamily`, `*FontWeight`, `*FontSize`, `*LineHeight`); as Views só os referenciam por `StaticResource` e não escrevem nomes de fonte nem tamanhos literais. `UiFontFamily` (Inter embutida, com Segoe UI Variable e Segoe UI como alternativas) é aplicada na raiz de cada janela e vale para títulos, botões, abas, busca e rótulos. `HandFontFamily` (Excalifont, a fonte manuscrita do Excalidraw) vale apenas para o conteúdo das notas: os campos de texto dos editores, o marcador "Comece a escrever…" sobre eles, a prévia da lista e o texto das cartas do Desk, sempre com `HandFontWeight` e `HandFontStyle` (regular, sem itálico) e, fora a prévia cinza da lista, com `HandTextBrush` (`#3A3A3A`), porque as fontes manuscritas não têm outras variações. Trocar a fonte manuscrita é mudar só a linha de `HandFontFamily`. As fontes ficam em `Fonts/`, incluídas por `<Resource Include="Fonts\*.ttf" />`, e são referenciadas por caminho relativo à pasta `Themes/` (`../Fonts/#Família`), já que o URI `pack://application:,,,` contém vírgulas e quebraria a lista de alternativas. Use arquivos estáticos, não fontes variáveis, que o WPF não interpreta por eixo. `ThemeFontsTests` confere que cada família resolve para o arquivo embutido, pois o WPF cai em silêncio na alternativa quando a fonte não carrega. As janelas usam `TextOptions.TextFormattingMode="Ideal"` e `TextRenderingMode="Grayscale"`, para suavização em tons de cinza. O WPF não tem espaçamento entre letras; não o simule com transformações. A SF Pro não pode ser embutida, pois sua licença restringe o uso a plataformas da Apple; novas fontes precisam de licença que permita redistribuição, com o arquivo de licença ao lado. O espaço das linhas vazias não pode ser reduzido sozinho: o `TextBox` usa uma altura única para todas as linhas, e mudar isso exigiria trocar os editores por `RichTextBox`, o que foi descartado por enquanto.
+- **Checklist:** o editor continua sendo um `TextBox`. `Note.Content` guarda os itens em markdown (`- [ ] `/`- [x] `); `ChecklistTextConverter`, na ligação do texto, troca esse prefixo pelo marcador invisível de dois caracteres do editor (EM SPACE ou EM QUAD, que têm a mesma largura e guardam o estado, mais THIN SPACE) e o converte de volta ao gravar. As regras de texto (conversão, alternância, Enter, Backspace, Delete, `[] ` digitado e cursor fora do marcador) ficam em `ChecklistText`, no Core, com testes, e devolvem `TextEdit`s; `Views/Behaviors/ChecklistEditor` só liga teclas e colagem a elas e aplica as alterações entre `BeginChange`/`EndChange`, para um único desfazer. `Views/Controls/ChecklistOverlay`, dentro do modelo do `TextBox` (`NoteContentTextBoxStyle`, em `Themes/NoteTextEditor.xaml`), desenha a caixa sobre o marcador e, nos itens marcados, um véu na cor da nota a 55% e a linha do tachado, com transição de 150 ms quando o estado de um único item muda. As posições vêm de `GetRectFromCharacterIndex`, caractere a caractere: `GetCharacterIndexFromLineIndex` e `GetLastVisibleLineIndex` dão índices errados com altura de linha fixa. As cores da caixa vêm de `ChecklistPalette`. Não troque o `TextBox` por `RichTextBox` para isso, não grave os marcadores no arquivo e não altere linhas que não são itens.
 - **Esmaecimento do texto:** `Views/Behaviors/OverflowFade` aplica um `OpacityMask` na base do campo de texto do editor do Desk somente enquanto há texto escondido abaixo da área visível (pelo `ScrollChanged`), com a altura do token `NoteOverflowFadeHeight`. Seletor de cor e rodapé ficam fora da máscara. É comportamento visual da View e não muda o texto da nota.
 - **Rótulo da aba do leque:** `DeskLayoutService.PositionNoteCards` define em cada carta o comprimento visível da aba (`DeskGeometry.ComputeTabLabelLength`: o passo do leque, ou a altura inteira na última carta, menos `TabLabelEndPadding` em cada ponta), herdado pelo rótulo. `Views/Behaviors/TabLabelFit` mede o texto com `FormattedText`, escolhe o tamanho por `DeskGeometry.ComputeTabLabelFontSize` (de `TabLabelFontSize` a `TabLabelMinFontSize`, em passos de `TabLabelFontSizeStep`) e, se nem o mínimo cabe, corta o texto com esmaecimento no fim. Não use largura fixa no rótulo nem duplique esse cálculo; o espaçamento entre letras pedido no design não existe no WPF.
 - **Núcleo independente:** `DearNotes.Core` concentra modelos, persistência e geometria pura e **não referencia** o projeto WPF nem janelas. O aplicativo referencia o Core; os testes referenciam o Core e, para os testes de ViewModel, o projeto WPF — nunca o contrário.

@@ -1,0 +1,41 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:behaviors="clr-namespace:DearNotes.Views.Behaviors"
+                    xmlns:controls="clr-namespace:DearNotes.Views.Controls"
+                    xmlns:converters="clr-namespace:DearNotes.Views.Converters">
+
+    <converters:ChecklistTextConverter x:Key="ChecklistText"/>
+
+    <!--
+        Campo do texto da nota nos dois editores, com suporte a checklist.
+        O modelo repete o do TextBox padrão e acrescenta, sobre o texto, a
+        camada que desenha as caixas de seleção. A cor da nota chega pela
+        propriedade ChecklistEditor.NoteColor definida em cada editor.
+    -->
+    <Style x:Key="NoteContentTextBoxStyle" TargetType="TextBox">
+        <Setter Property="behaviors:ChecklistEditor.IsEnabled" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+
+                            <controls:ChecklistOverlay
+                                Target="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                NoteColor="{Binding Path=(behaviors:ChecklistEditor.NoteColor),
+                                                    RelativeSource={RelativeSource TemplatedParent}}"
+                                CheckBrush="{StaticResource ChecklistCheckBrush}"/>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
