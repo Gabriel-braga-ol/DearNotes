@@ -6,11 +6,12 @@
         Tipografia: todas as famílias, pesos, tamanhos e alturas de linha das
         janelas. As fontes ficam embutidas em Fonts/ como Resource; o caminho
         relativo parte desta pasta (Themes/). Para testar outra fonte
-        manuscrita, troque só HandFontFamily por ../Fonts/#Gochi Hand ou
-        ../Fonts/#Kalam, que também estão embutidas.
+        manuscrita, troque só HandFontFamily por ../Fonts/#Patrick Hand,
+        ../Fonts/#Gochi Hand ou ../Fonts/#Kalam, que também estão embutidas.
+        A Excalifont é a fonte manuscrita do Excalidraw.
     -->
     <FontFamily x:Key="UiFontFamily">../Fonts/#Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
-    <FontFamily x:Key="HandFontFamily">../Fonts/#Patrick Hand</FontFamily>
+    <FontFamily x:Key="HandFontFamily">../Fonts/#Excalifont</FontFamily>
 
     <!-- As fontes manuscritas só têm o peso regular: negrito e itálico seriam sintetizados. -->
     <FontWeight x:Key="HandFontWeight">Normal</FontWeight>

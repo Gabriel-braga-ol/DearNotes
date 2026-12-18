@@ -37,7 +37,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Recuperação do Desk no monitor principal quando a tela utilizada é desconectada.
 - Adaptação do tamanho e do posicionamento do Desk entre monitores com escalas de DPI diferentes.
 - Navegação do Desk por teclado, com foco visível, abertura e recolhimento do leque e troca de notas.
-- Tipografia em duas camadas, centralizada em `Themes/Theme.xaml`: a interface (títulos, botões, abas, busca e rótulos) usa a Inter, embutida no aplicativo, com Segoe UI Variable e Segoe UI como alternativas; o texto das notas, nos editores, na prévia da lista e nas cartas do Desk, usa a fonte manuscrita Patrick Hand, sempre no peso regular, sem itálico e na cor `#3A3A3A` (a prévia da lista fica em cinza). Tamanhos: corpo da nota de 22 px no editor da janela principal e de 19 px no Desk, ambos com altura de linha de 1,55; prévia da lista de 15 px, em uma linha com reticências; título da nota de 17 px; metadados de 12 px; botões e abas de 13 px; rótulos em caixa alta de 11 px. O texto usa suavização em tons de cinza.
+- Tipografia em duas camadas, centralizada em `Themes/Theme.xaml`: a interface (títulos, botões, abas, busca e rótulos) usa a Inter, embutida no aplicativo, com Segoe UI Variable e Segoe UI como alternativas; o texto das notas, nos editores, na prévia da lista e nas cartas do Desk, usa a Excalifont, fonte manuscrita do Excalidraw, sempre no peso regular, sem itálico e na cor `#3A3A3A` (a prévia da lista fica em cinza). Tamanhos: corpo da nota de 22 px no editor da janela principal e de 19 px no Desk, ambos com altura de linha de 1,55; prévia da lista de 15 px, em uma linha com reticências; título da nota de 17 px; metadados de 12 px; botões e abas de 13 px; rótulos em caixa alta de 11 px. O texto usa suavização em tons de cinza.
 
 ## Tecnologias
 
@@ -51,7 +51,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - `System.Text.Json` para leitura e gravação dos dados.
 - Criptografia AES-GCM e DPAPI (`System.Security.Cryptography.ProtectedData`, incluído no .NET 10 para Windows) para proteger as notas em repouso.
 - xUnit para os testes automatizados do núcleo.
-- Fontes embutidas como recurso do aplicativo em `DearNotes/Fonts`, para que a aparência não dependa do que está instalado: Inter (Regular, Medium, SemiBold, Bold e Italic, em arquivos estáticos, porque o WPF não interpreta os eixos de fontes variáveis) e as manuscritas Patrick Hand, Gochi Hand e Kalam, estas duas mantidas para testar a troca da fonte manuscrita. Todas são distribuídas sob a SIL Open Font License 1.1, com a licença ao lado de cada arquivo (`<Família>-OFL.txt`). A SF Pro não foi usada porque sua licença restringe o uso a plataformas da Apple.
+- Fontes embutidas como recurso do aplicativo em `DearNotes/Fonts`, para que a aparência não dependa do que está instalado: Inter (Regular, Medium, SemiBold, Bold e Italic, em arquivos estáticos, porque o WPF não interpreta os eixos de fontes variáveis) e as manuscritas Excalifont (a fonte do Excalidraw, convertida de WOFF2 para TTF sem alterações, já que o WPF não lê WOFF2), Patrick Hand, Gochi Hand e Kalam, estas três mantidas para testar a troca da fonte manuscrita. Todas são distribuídas sob a SIL Open Font License 1.1, com a licença ao lado de cada arquivo (`<Família>-OFL.txt`). A SF Pro não foi usada porque sua licença restringe o uso a plataformas da Apple.
 - APIs do Windows (Win32) via P/Invoke para consultar monitores, DPI efetivo, posicionar o Desk e ajustar a moldura da janela principal (cantos arredondados e maximização na área útil).
 - `WindowChrome` para arraste, redimensionamento e botões da janela personalizada.
 - Reconhecimento de DPI por monitor com `PerMonitorV2` no manifesto do aplicativo.
@@ -236,8 +236,8 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/Services/IDialogService.cs` e `MessageBoxDialogService.cs` | Contrato e implementação dos avisos e confirmações exibidos ao usuário, sem `MessageBox` nas Views. |
 | `DearNotes/ViewModels/RelayCommand.cs` | Implementação de `ICommand` usada pelas ações dos ViewModels. |
 | `DearNotes/ViewModels/RelayCommand{T}.cs` | `ICommand` com parâmetro tipado, usada pelo seletor de cor. |
-| `DearNotes/Themes/Theme.xaml` | Paleta de brushes e tipografia compartilhadas pelas janelas: famílias (`UiFontFamily` e `HandFontFamily`), pesos, tamanhos e alturas de linha. Para testar outra fonte manuscrita, basta trocar a linha de `HandFontFamily` por `../Fonts/#Gochi Hand` ou `../Fonts/#Kalam`. Carregada em `App.xaml`. |
-| `DearNotes/Fonts/` | Fontes embutidas (Inter, Patrick Hand, Gochi Hand e Kalam) e suas licenças. |
+| `DearNotes/Themes/Theme.xaml` | Paleta de brushes e tipografia compartilhadas pelas janelas: famílias (`UiFontFamily` e `HandFontFamily`), pesos, tamanhos e alturas de linha. Para testar outra fonte manuscrita, basta trocar a linha de `HandFontFamily` por `../Fonts/#Patrick Hand`, `../Fonts/#Gochi Hand` ou `../Fonts/#Kalam`. Carregada em `App.xaml`. |
+| `DearNotes/Fonts/` | Fontes embutidas (Inter, Excalifont, Patrick Hand, Gochi Hand e Kalam) e suas licenças. |
 | `DearNotes/Themes/NoteColorPicker.xaml` | Estilo do seletor de cor compartilhado pelos dois editores, carregado em `App.xaml`. |
 | `DearNotes/Services/IScreenService.cs` e `DeskScreenService.cs` | Contrato e implementação da consulta dos monitores, área útil, DPI efetivo, posição do cursor e dimensões e posicionamento tolerante a falhas da janela via Win32. |
 | `DearNotes/Services/StorageMigration.cs` | Cópia única dos dados da instalação anterior (`SideNotes`) para a pasta atual. |
@@ -250,7 +250,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/NotesAutoSaverTests.cs` | Gravação em segundo plano, coalescência de snapshots, falhas e gravação síncrona de emergência. |
 | `DearNotes.Tests/NoteTests.cs` | Identidade, datas, notificação de atualização e independência das cópias usadas pelo autosave. |
 | `DearNotes.Tests/NotePaletteTests.cs` | Cores distintas, cor padrão da nota, comparação sem diferenciar maiúsculas e repetição cíclica da paleta. |
-| `DearNotes.Tests/ThemeFontsTests.cs` | Fontes do tema carregadas dos arquivos embutidos, sem cair na alternativa do sistema: Inter com pesos reais, Patrick Hand e as manuscritas alternativas. |
+| `DearNotes.Tests/ThemeFontsTests.cs` | Fontes do tema carregadas dos arquivos embutidos, sem cair na alternativa do sistema: Inter com pesos reais, Excalifont e as manuscritas alternativas. |
 | `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca, filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos, estado do leque e rolagem das notas fixadas além das oito visíveis. |
 | `DearNotes.Tests/DeskNoteWindowTests.cs` | Limites da janela de notas do leque, contagem das notas restantes e avanço por página. |
 | `DearNotes.Tests/FakeNotesRepository.cs` e `RecordingDialogService.cs` | Dublês de `INotesRepository` e `IDialogService` usados nos testes de ViewModel. |
