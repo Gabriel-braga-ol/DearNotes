@@ -20,6 +20,13 @@ namespace DearNotes.Models
             "#D2488A"
         ];
 
+        // Frações removidas da luminosidade e da saturação da amostra para
+        // obter o contorno de destaque do seletor; juntas reproduzem o par de
+        // referência do design (#BFE8C8 → #7FB58C) sem deixar o tom mais vivo.
+        public const double SwatchOutlineLightnessReduction = 0.27;
+
+        public const double SwatchOutlineSaturationReduction = 0.43;
+
         public static string DefaultColor => Colors[0];
 
         public static bool Contains(string color)

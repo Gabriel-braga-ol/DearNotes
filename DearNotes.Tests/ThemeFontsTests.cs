@@ -42,15 +42,16 @@ namespace DearNotes.Tests
         }
 
         [Fact]
-        public void HandFontFamily_ResolvesToEmbeddedPatrickHand()
+        public void HandFontFamily_ResolvesToEmbeddedExcalifont()
         {
             GlyphTypeface glyphs = ResolveGlyphs("HandFontFamily", FontWeights.Normal);
 
-            Assert.Equal("Patrick Hand", FamilyName(glyphs));
+            Assert.Equal("Excalifont", FamilyName(glyphs));
             Assert.Equal(StyleSimulations.None, glyphs.StyleSimulations);
         }
 
         [Theory]
+        [InlineData("Patrick Hand")]
         [InlineData("Gochi Hand")]
         [InlineData("Kalam")]
         public void AlternativeHandFonts_AreEmbedded(string familyName)
