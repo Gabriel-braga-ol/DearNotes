@@ -1,8 +1,39 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
                     xmlns:converters="clr-namespace:DearNotes.Views.Converters">
 
     <converters:ColorMatchConverter x:Key="ColorMatch"/>
+    <converters:SwatchOutlineConverter x:Key="SwatchOutline"/>
+
+    <!--
+        Geometria das amostras: quadrados de 16 px com cantos de 5 px e 6 px
+        entre elas. O botão reserva a espessura do contorno em volta da
+        amostra, por isso a margem entre botões desconta as duas bordas.
+    -->
+    <sys:Double x:Key="SwatchSize">16</sys:Double>
+    <CornerRadius x:Key="SwatchCornerRadius">5</CornerRadius>
+    <sys:Double x:Key="SwatchButtonSize">20</sys:Double>
+    <Thickness x:Key="SwatchButtonMargin">0,0,2,0</Thickness>
+    <Thickness x:Key="SwatchOutlineThickness">2</Thickness>
+    <!-- Raio externo do contorno = raio da amostra + espessura, para acompanhar a curva. -->
+    <CornerRadius x:Key="SwatchOutlineCornerRadius">7</CornerRadius>
+
+    <!-- O contorno aparece e some com uma transição curta de opacidade. -->
+    <Duration x:Key="SwatchOutlineFadeDuration">0:0:0.12</Duration>
+
+    <!--
+        Contorno de destaque na cor da amostra, mais escura. Cada estado
+        (ponteiro, foco do teclado e cor atual) tem a própria camada, para
+        que o fim de um estado não apague o contorno de outro ainda ativo.
+    -->
+    <Style x:Key="SwatchOutlineStyle" TargetType="Border">
+        <Setter Property="Opacity" Value="0"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="BorderThickness" Value="{StaticResource SwatchOutlineThickness}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource SwatchOutlineCornerRadius}"/>
+        <Setter Property="BorderBrush" Value="{Binding Converter={StaticResource SwatchOutline}}"/>
+    </Style>
 
     <!--
         Seletor de cor compartilhado pelos editores. O ItemsSource recebe a
@@ -23,9 +54,9 @@
             <Setter.Value>
                 <DataTemplate>
                     <Button x:Name="Swatch"
-                            Width="22"
-                            Height="22"
-                            Margin="0,0,8,0"
+                            Width="{StaticResource SwatchButtonSize}"
+                            Height="{StaticResource SwatchButtonSize}"
+                            Margin="{StaticResource SwatchButtonMargin}"
                             Cursor="Hand"
                             FocusVisualStyle="{x:Null}"
                             Command="{Binding DataContext.ChangeNoteColorCommand,
@@ -36,29 +67,22 @@
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Grid Background="Transparent">
-                                    <Ellipse x:Name="SwatchRing"
-                                             Stroke="Transparent"
-                                             StrokeThickness="2"/>
+                                    <Border Width="{StaticResource SwatchSize}"
+                                            Height="{StaticResource SwatchSize}"
+                                            CornerRadius="{StaticResource SwatchCornerRadius}"
+                                            Background="{Binding}"/>
 
-                                    <Ellipse Margin="4"
-                                             Fill="{Binding}"
-                                             Stroke="{StaticResource DeskPillBorderBrush}"
-                                             StrokeThickness="1"/>
+                                    <Border x:Name="SelectedOutline"
+                                            Style="{StaticResource SwatchOutlineStyle}"/>
+
+                                    <Border x:Name="HoverOutline"
+                                            Style="{StaticResource SwatchOutlineStyle}"/>
+
+                                    <Border x:Name="FocusOutline"
+                                            Style="{StaticResource SwatchOutlineStyle}"/>
                                 </Grid>
 
                                 <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="SwatchRing"
-                                                Property="Stroke"
-                                                Value="{StaticResource EditorDividerBrush}"/>
-                                    </Trigger>
-
-                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                        <Setter TargetName="SwatchRing"
-                                                Property="Stroke"
-                                                Value="{StaticResource EditorDividerBrush}"/>
-                                    </Trigger>
-
                                     <DataTrigger Value="True">
                                         <DataTrigger.Binding>
                                             <MultiBinding Converter="{StaticResource ColorMatch}">
@@ -67,11 +91,73 @@
                                                          RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
                                             </MultiBinding>
                                         </DataTrigger.Binding>
-
-                                        <Setter TargetName="SwatchRing"
-                                                Property="Stroke"
-                                                Value="{StaticResource EditorHeaderTextBrush}"/>
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="SelectedOutline"
+                                                                     Storyboard.TargetProperty="Opacity"
+                                                                     To="1"
+                                                                     Duration="{StaticResource SwatchOutlineFadeDuration}"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                        <DataTrigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="SelectedOutline"
+                                                                     Storyboard.TargetProperty="Opacity"
+                                                                     To="0"
+                                                                     Duration="{StaticResource SwatchOutlineFadeDuration}"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.ExitActions>
                                     </DataTrigger>
+
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Trigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="HoverOutline"
+                                                                     Storyboard.TargetProperty="Opacity"
+                                                                     To="1"
+                                                                     Duration="{StaticResource SwatchOutlineFadeDuration}"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.EnterActions>
+                                        <Trigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="HoverOutline"
+                                                                     Storyboard.TargetProperty="Opacity"
+                                                                     To="0"
+                                                                     Duration="{StaticResource SwatchOutlineFadeDuration}"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.ExitActions>
+                                    </Trigger>
+
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Trigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="FocusOutline"
+                                                                     Storyboard.TargetProperty="Opacity"
+                                                                     To="1"
+                                                                     Duration="{StaticResource SwatchOutlineFadeDuration}"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.EnterActions>
+                                        <Trigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="FocusOutline"
+                                                                     Storyboard.TargetProperty="Opacity"
+                                                                     To="0"
+                                                                     Duration="{StaticResource SwatchOutlineFadeDuration}"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.ExitActions>
+                                    </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
                         </Button.Template>

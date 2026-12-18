@@ -75,6 +75,7 @@ DearNotes/
       TabLabelConverter.cs   # Título em maiúsculas na aba vertical do Desk
       MoreNotesLabelConverter.cs # Texto do bloco "+N mais" do leque
       ColorMatchConverter.cs # Destaque da cor atual no seletor
+      SwatchOutlineConverter.cs # Contorno da amostra: a própria cor, mais escura
     Behaviors/
       OverflowFade.cs        # Esmaecimento da base do texto que passa da área visível
       TabLabelFit.cs         # Encaixe do nome na parte visível da aba das cartas do leque
@@ -91,6 +92,7 @@ DearNotes.Core/
   Models/
     Note.cs                 # Dados da nota, fixação no Desk e notificações
     NotePalette.cs          # Paleta de cores das notas (atribuição e seletor)
+    ColorShading.cs         # Escurecimento de cores #RRGGBB (contorno do seletor)
     NoteDocument.cs         # Representação persistida de uma nota
     NotesDocument.cs        # Documento versionado de notes.json
     DeskPosition.cs         # Monitor, lado e posição vertical do Desk
@@ -119,6 +121,7 @@ DearNotes.Tests/
   NotesAutoSaverTests.cs    # Testes da fila de autosave
   NoteTests.cs              # Identidade, metadados e cópia para o autosave
   NotePaletteTests.cs       # Paleta de cores das notas
+  ColorShadingTests.cs      # Escurecimento de cores do contorno do seletor
   ThemeFontsTests.cs        # Fontes do tema resolvidas a partir dos arquivos embutidos
   MainViewModelTests.cs     # Busca, filtros, fixação, exclusão, fechamento e avisos
   DeskViewModelTests.cs     # Notas fixadas, criação, abertura, rolagem e estado do leque
@@ -161,7 +164,7 @@ Limites conhecidos: o leque do Desk mostra no máximo **8 notas** de cada vez (n
 - **Notas além do leque:** fixar notas não tem limite; o leque mostra no máximo `DeskNoteWindow.MaxVisibleNotes` (8) de cada vez. As regras da janela de notas (limites da rolagem, notas restantes e avanço por página com volta ao início) ficam em `DeskNoteWindow`, no Core, e o estado (`FirstVisibleDeskNoteIndex`) fica no `DeskViewModel`. Ele expõe três visões sobre a mesma coleção do repositório, sem copiar notas: `DeskNotes` (todas as fixadas), `VisibleDeskNotes` (as cartas do leque) e `DeckPreviewNotes` (as oito primeiras, das pílulas), e só renova uma visão quando o conteúdo dela muda, para não recriar as cartas a cada nota solta criada. O leque sempre abre pelas primeiras notas. O bloco **+N mais** usa `ShowMoreDeskNotesCommand`; a roda do mouse e o teclado chamam `ScrollDeskNotes`/`ScrollDeskNotesTo`. Quando o leque rola, as cartas são recriadas no lugar e `DeskFanAnimator.HandleVisibleNotesChanged` refaz a carta escolhida pelo ponteiro ou pelo foco.
 - **Win32 isolado:** chamadas nativas ficam em `DeskScreenService`, atrás de `IScreenService`, e em `WindowFrameService`, que ajusta a moldura personalizada da janela principal. Code-behind não deve importar `user32.dll` diretamente. Verifique o retorno das APIs, valide identificadores de janela e use `TryMoveWindow`/`TrySetWindowBounds` para posicionamento; falhas esperadas são registradas em log de depuração e não devem derrubar o aplicativo. Callbacks nativos não podem lançar exceções.
 - **Moldura da janela principal:** a barra nativa é substituída por `WindowChrome` no XAML; o arraste, a maximização e o menu do sistema continuam funcionando. `WindowFrameService` aplica os cantos arredondados do DWM quando disponíveis e limita a janela maximizada à área útil do monitor em `WM_GETMINMAXINFO`, para não cobrir a barra de tarefas. Em versões anteriores do Windows, a falha do DWM degrada para cantos retos sem encerrar o aplicativo. Os botões minimizar, maximizar e fechar são comportamento visual da View; as demais ações continuam em `ICommand`.
-- **Cor da nota:** as cores disponíveis vêm de `NotePalette`, no Core, usada pelo `NotesRepository` na criação e exposta pelos dois ViewModels (`NoteColors`). Os editores usam o estilo `NoteColorPickerStyle` (`Themes/NoteColorPicker.xaml`): cada amostra é um botão que executa `ChangeNoteColorCommand`, e o ViewModel só aceita cores da paleta. Não ligue o seletor a `Note.Color` por `SelectedItem` em duas vias, que pode gravar `null` quando a cor da nota não está na paleta, e não duplique a paleta em Views ou ViewModels.
+- **Cor da nota:** as cores disponíveis vêm de `NotePalette`, no Core, usada pelo `NotesRepository` na criação e exposta pelos dois ViewModels (`NoteColors`). Os editores usam o estilo `NoteColorPickerStyle` (`Themes/NoteColorPicker.xaml`): cada amostra é um botão que executa `ChangeNoteColorCommand`, e o ViewModel só aceita cores da paleta. Não ligue o seletor a `Note.Color` por `SelectedItem` em duas vias, que pode gravar `null` quando a cor da nota não está na paleta, e não duplique a paleta em Views ou ViewModels. Cada amostra é um quadrado de 16 px com cantos de 5 px, sem borda, a 6 px da seguinte; ao passar o ponteiro, com o foco do teclado e na cor atual, um contorno de 2 px que acompanha os cantos aparece em 120 ms (opacidade de 0 a 1). A cor do contorno é a da amostra escurecida por `ColorShading`, com as frações de `NotePalette.SwatchOutlineLightnessReduction` e `SwatchOutlineSaturationReduction`, aplicada por `SwatchOutlineConverter`; cada estado tem a própria camada de contorno, para que o fim de um não apague outro ainda ativo. Não escreva cores de contorno à mão.
 - **Formatação na View:** conversores de apresentação (tempo relativo, data curta, prévia de uma linha, rótulo da aba do Desk e estado dos chips) ficam em `Views/Converters`, sem regra de negócio e sem acessar arquivos. Textos gerados para a interface seguem o português.
 - **DPI por monitor:** use `DeskScreen.Dpi`, consultado via `GetDpiForMonitor`, nos cálculos de posicionamento. Não dependa da DPI atual da janela antes de ela estar no monitor de destino; atualize a geometria em `OnDpiChanged` e em mudanças de monitor.
 - **Testes:** comportamento novo em `DeskGeometry`, nos stores ou em regras do Core exige teste em `DearNotes.Tests`. Testes de IO usam `TemporaryDirectory` e nunca tocam em `%LocalAppData%`. Casos de monitores estreitos, margens maiores que a área útil e limites de DPI devem ser cobertos pela geometria pura.
