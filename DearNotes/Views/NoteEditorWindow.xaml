@@ -166,9 +166,12 @@ TextOptions.TextRenderingMode="Grayscale"
 
                 <TextBox x:Name="ContentBox"
                          Grid.Row="3"
+                         Style="{StaticResource NoteContentTextBoxStyle}"
                          Text="{Binding Content,
                                         Mode=TwoWay,
-                                        UpdateSourceTrigger=PropertyChanged}"
+                                        UpdateSourceTrigger=PropertyChanged,
+                                        Converter={StaticResource ChecklistText}}"
+                         behaviors:ChecklistEditor.NoteColor="{Binding Color}"
                          FontFamily="{StaticResource HandFontFamily}"
                          FontWeight="{StaticResource HandFontWeight}"
                          FontStyle="{StaticResource HandFontStyle}"

@@ -32,6 +32,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Editor do Desk em janela própria, com salvamento automático independente da seleção na janela principal.
 - Janela do editor aberta no mesmo monitor do Desk, arrastável pela barra superior e fechada junto com o Desk. O rodapé mostra "Atualizada há X · Salva automaticamente" e, quando não cabe em uma linha, passa "Salva automaticamente" para a linha de baixo em vez de cortar o texto. Quando o texto da nota passa da altura do editor, os últimos 40 px esmaecem, para que a última linha visível não pareça cortada; o efeito some em notas curtas e ao rolar até o fim, e o seletor de cor e o rodapé ficam fora dele.
 - Seletor de cor no rodapé dos editores da janela principal e do Desk: escolher uma das cores da paleta muda a cor do cartão e da nota em todas as telas; cada amostra é um quadrado de cantos arredondados, e a cor atual, a amostra sob o ponteiro e a que tem o foco do teclado ganham um contorno na própria cor, mais escura, que surge com uma transição suave. Notas criadas com cores de versões anteriores da paleta mantêm a cor salva, sem amostra destacada, até que outra cor seja escolhida.
+- Itens de checklist no texto das notas, nos dois editores: **Ctrl+Shift+C** transforma a linha atual (ou as linhas selecionadas) em itens e, se todas já forem itens, volta ao texto normal; **Ctrl+Enter** ou um clique na caixa marca e desmarca o item; digitar `[] ` ou `[ ] ` no início da linha cria o item (`[x] ` cria marcado, e a forma markdown `- [ ] ` também vale). Enter num item cria outro item vazio logo abaixo (o texto depois do cursor vai junto); Enter num item vazio remove a caixa; Backspace logo depois da caixa a remove e mantém o texto. A caixa tem 16 px, cantos de 4 px e 8 px até o texto, com a borda na cor da nota escurecida; marcada, ganha um fundo um pouco mais escuro que a nota e um ✓ cinza-escuro, e o texto do item fica tachado e esmaecido (45% de opacidade), com transição de 150 ms. Os itens são gravados em markdown (`- [ ] texto` e `- [x] texto`), e copiar texto do editor também leva o markdown. Linhas longas de um item continuam na margem esquerda, sem recuo, porque o campo de texto não tem recuo deslocado; a prévia da lista e as cartas do Desk mostram o markdown.
 - Lista de notas da janela principal e conteúdo dos editores da janela principal e do Desk sem barra de rolagem visível; a lista e o texto longo continuam rolando pela roda do mouse, pelo teclado e pelo cursor.
 - Arraste do Desk com o botão direito, a partir de qualquer parte dele, entre monitores, encaixe nas laterais e restauração do monitor e da posição ao iniciar.
 - Recuperação do Desk no monitor principal quando a tela utilizada é desconectada.
@@ -102,8 +103,9 @@ Para corrigir a formatação automaticamente, execute o mesmo comando sem `--ver
 3. Use **Buscar notas** para localizar uma palavra no título ou no conteúdo. Limpe o campo para mostrar todas as notas novamente.
 4. Use os chips **Todas** e **No Desk** para alternar entre a lista completa e apenas as notas fixadas. A contagem ao lado do título mostra quantas notas estão visíveis.
 5. Para mudar a cor da nota, clique numa das amostras de cor no rodapé do editor; a cor atual fica destacada e a mudança é salva automaticamente.
-6. Use **Fixar no Desk** no topo do editor para enviar a nota ao Desk; o mesmo botão a desafixa.
-7. Para excluir, use **Excluir** no topo do editor ou selecione uma nota na lista e pressione **Delete** com o foco na lista. A exclusão sempre pede confirmação. Ao editar um texto, Delete mantém sua função normal de apagar caracteres.
+6. Para criar uma lista de tarefas, digite `[] ` no início de uma linha ou use **Ctrl+Shift+C** nas linhas selecionadas. Marque os itens com um clique na caixa ou com **Ctrl+Enter**; Enter num item vazio encerra a lista.
+7. Use **Fixar no Desk** no topo do editor para enviar a nota ao Desk; o mesmo botão a desafixa.
+8. Para excluir, use **Excluir** no topo do editor ou selecione uma nota na lista e pressione **Delete** com o foco na lista. A exclusão sempre pede confirmação. Ao editar um texto, Delete mantém sua função normal de apagar caracteres.
 
 Criar uma nota limpa a busca e o filtro **No Desk** para que a nova anotação fique visível. Ao excluir, a próxima seleção é escolhida entre as notas visíveis na lista. Também é possível arrastar a janela pela barra de título personalizada, usar duplo clique nela para maximizar ou restaurar e acessar o menu do sistema com **Alt+Espaço**.
 
@@ -132,6 +134,8 @@ As notas são armazenadas neste caminho do usuário do Windows:
 ```text
 %LocalAppData%\DearNotes\notes.json
 ```
+
+O conteúdo de cada nota é texto simples; os itens de checklist ficam no próprio texto, em markdown (`- [ ] texto` e `- [x] texto`), sem mudar o formato do arquivo.
 
 O arquivo é um envelope JSON com o documento de notas **cifrado**. O envelope identifica o esquema de proteção e a versão do formato:
 
@@ -202,6 +206,9 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/App.xaml` e `DearNotes/App.xaml.cs` | Inicialização da criptografia, do repositório compartilhado e dos ViewModels, garantia de instância única, tratamento global de falhas, criação das janelas e encerramento dos serviços. |
 | `DearNotes.Core/Models/Note.cs` | Dados da nota, incluindo identificador, datas, fixação no Desk e notificações de alteração. |
 | `DearNotes.Core/Models/NotePalette.cs` | Paleta de cores das notas, usada na atribuição automática e nos seletores de cor dos editores, que só aceitam cores dela, e frações de escurecimento do contorno das amostras. |
+| `DearNotes.Core/Models/ChecklistText.cs` | Regras de texto da checklist: conversão entre o markdown gravado (`- [ ] `/`- [x] `) e o marcador invisível do editor (EM SPACE ou EM QUAD, que guarda o estado, seguido de THIN SPACE), e as edições de cada atalho (alternar linhas, marcar, Enter, Backspace, Delete, conversão de `[] ` digitado e posição do cursor). |
+| `DearNotes.Core/Models/ChecklistPalette.cs` | Cores da caixa de seleção derivadas da cor da nota: borda, borda sob o ponteiro e fundo marcado. |
+| `DearNotes.Core/Models/ChecklistState.cs`, `ChecklistEdit.cs` e `TextEdit.cs` | Estado de uma linha da checklist, alterações de uma operação e posição do cursor depois delas. |
 | `DearNotes.Core/Models/ColorShading.cs` | Escurece uma cor `#RRGGBB` reduzindo luminosidade e saturação e mantendo a matiz; usado no contorno das amostras do seletor. |
 | `DearNotes.Core/Models/NotesDocument.cs` | Documento versionado que envolve a lista de notas em `notes.json`. |
 | `DearNotes.Core/Models/NoteDocument.cs` | Representação persistida de uma nota, com identificador, conteúdo, cor, fixação e datas. |
@@ -217,6 +224,9 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/Views/Converters/ColorMatchConverter.cs` | Indica qual amostra do seletor corresponde à cor atual da nota. |
 | `DearNotes/Views/Converters/SwatchOutlineConverter.cs` | Pincel do contorno de uma amostra do seletor: a cor da amostra escurecida por `ColorShading`. |
 | `DearNotes/Views/Behaviors/TabLabelFit.cs` | Encaixa o nome na aba vertical das cartas do leque: mede o texto, diminui a fonte até caber e corta com esmaecimento quando nem o mínimo cabe. |
+| `DearNotes/Views/Converters/ChecklistTextConverter.cs` | Converte o conteúdo da nota entre o markdown gravado e o texto do editor, com os marcadores da checklist. |
+| `DearNotes/Views/Behaviors/ChecklistEditor.cs` | Atalhos e edição da checklist no campo de texto (Ctrl+Shift+C, Ctrl+Enter, Enter, Backspace, Delete, `[] ` digitado, cursor fora do marcador, cópia e colagem em markdown), aplicados como uma única ação de desfazer. |
+| `DearNotes/Views/Controls/ChecklistOverlay.cs` | Camada sobre o texto que desenha as caixas, o véu e o tachado dos itens marcados, com transição de 150 ms; só as caixas recebem o mouse. |
 | `DearNotes/Views/Behaviors/OverflowFade.cs` | Esmaece a base do campo de texto do editor do Desk enquanto houver texto escondido abaixo da área visível. |
 | `DearNotes/Views/DeskWindow.xaml` e `DearNotes/Views/DeskWindow.xaml.cs` | Baralho lateral, cartas do leque, eventos de mouse, mensagens do Windows, posicionamento do editor e ciclo de vida da janela. |
 | `DearNotes/Views/DeskLayoutService.cs` | Estado de posicionamento do Desk: monitor atual, lado, largura, posição vertical, encaixe, passo e altura disponível das cartas do leque, posição da faixa de pílulas e do rodapé do leque (botão **+** e bloco **+N mais**, encaixados do lado da borda), e persistência da posição. |
@@ -240,6 +250,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/ViewModels/RelayCommand{T}.cs` | `ICommand` com parâmetro tipado, usada pelo seletor de cor. |
 | `DearNotes/Themes/Theme.xaml` | Paleta de brushes e tipografia compartilhadas pelas janelas: famílias (`UiFontFamily` e `HandFontFamily`), pesos, tamanhos e alturas de linha. Para testar outra fonte manuscrita, basta trocar a linha de `HandFontFamily` por `../Fonts/#Patrick Hand`, `../Fonts/#Gochi Hand` ou `../Fonts/#Kalam`. Carregada em `App.xaml`. |
 | `DearNotes/Fonts/` | Fontes embutidas (Inter, Excalifont, Patrick Hand, Gochi Hand e Kalam) e suas licenças. |
+| `DearNotes/Themes/NoteTextEditor.xaml` | Estilo do campo de texto das notas nos dois editores: o modelo do `TextBox` com a camada da checklist e o conversor do conteúdo. |
 | `DearNotes/Themes/NoteColorPicker.xaml` | Estilo do seletor de cor compartilhado pelos dois editores (amostras de 16 px com cantos de 5 px, 6 px de espaço e contorno animado em 120 ms), carregado em `App.xaml`. |
 | `DearNotes/Services/IScreenService.cs` e `DeskScreenService.cs` | Contrato e implementação da consulta dos monitores, área útil, DPI efetivo, posição do cursor e dimensões e posicionamento tolerante a falhas da janela via Win32. |
 | `DearNotes/Services/StorageMigration.cs` | Cópia única dos dados da instalação anterior (`SideNotes`) para a pasta atual. |
@@ -252,6 +263,8 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/NotesAutoSaverTests.cs` | Gravação em segundo plano, coalescência de snapshots, falhas e gravação síncrona de emergência. |
 | `DearNotes.Tests/NoteTests.cs` | Identidade, datas, notificação de atualização e independência das cópias usadas pelo autosave. |
 | `DearNotes.Tests/NotePaletteTests.cs` | Cores distintas, cor padrão da nota, comparação sem diferenciar maiúsculas e repetição cíclica da paleta. |
+| `DearNotes.Tests/ChecklistTextTests.cs` | Conversão entre markdown e editor, alternância de linhas, marcação, Enter, Backspace, Delete, `[] ` digitado, posição do cursor e deslocamento da seleção. |
+| `DearNotes.Tests/ChecklistPaletteTests.cs` | Cores da caixa de seleção: par de referência do design, ordem de escurecimento e cores inválidas. |
 | `DearNotes.Tests/ColorShadingTests.cs` | Escurecimento das cores: par de referência do design, cinza, limites e cores inválidas. |
 | `DearNotes.Tests/ThemeFontsTests.cs` | Fontes do tema carregadas dos arquivos embutidos, sem cair na alternativa do sistema: Inter com pesos reais, Excalifont e as manuscritas alternativas. |
 | `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca, filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos, estado do leque e rolagem das notas fixadas além das oito visíveis. |
