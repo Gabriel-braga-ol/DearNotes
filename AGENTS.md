@@ -6,8 +6,8 @@ O projeto segue MVVM, não tem dependências externas e é mantido como aprendiz
 
 ## Antes de cada tarefa
 
-1. Leia o `README.md` (comportamento atual) e este arquivo (regras e limites).
-2. Leia o documento de `docs/arquitetura/` do assunto da tarefa (veja [Documentação detalhada](#documentação-detalhada)).
+1. Leia este arquivo (regras e limites) e o `README.md`, para a visão geral.
+2. Leia o arquivo de `docs/arquitetura/` do assunto da tarefa (veja [Documentação detalhada](#documentação-detalhada)).
 3. Consulte o código e os commits recentes (`git log`) para confirmar como a funcionalidade funciona hoje.
 4. Se a documentação divergir do código, o código é a fonte da verdade: **corrija a documentação na mesma alteração**.
 
@@ -35,18 +35,19 @@ A solução tem três projetos: `DearNotes` (WPF), `DearNotes.Core` (modelos, pe
 - `DearNotes/`: aplicativo WPF, com inicialização em `App.xaml.cs`, `ViewModels/`, `Views/` (janelas, controles, conversores e behaviors), `Services/`, `Themes/`, `Fonts/` e `Assets/`.
 - `DearNotes.Core/`: `Models/` e `Services/` com modelos, persistência, criptografia e geometria, sem WPF.
 - `DearNotes.Tests/`: testes xUnit do Core, dos ViewModels e dos recursos do tema.
-- `docs/`: logo e, em `arquitetura/`, os detalhes de implementação.
+- `docs/`: logo, capturas de tela e, em `arquitetura/`, os detalhes de implementação.
 - `.github/`: CI com formatação, build e testes. `.opencode/`: skills locais para agentes.
 
-A responsabilidade de cada arquivo está em "Organização do código", no `README.md`.
+O papel de cada pasta está em [visao-geral.md](docs/arquitetura/visao-geral.md).
 
 ## Documentação detalhada
 
 | Arquivo | Leia antes de mexer em |
 | --- | --- |
+| [visao-geral.md](docs/arquitetura/visao-geral.md) | Projetos, camadas, pastas, inicialização, dependências e ferramentas |
 | [tipografia-e-tema.md](docs/arquitetura/tipografia-e-tema.md) | Fontes, tamanhos, cores, ícones, botões circulares e seletor de cor |
 | [desk.md](docs/arquitetura/desk.md) | Baralho, leque, editor do Desk, moldura das janelas, Win32, monitores e DPI |
-| [editor-e-checklist.md](docs/arquitetura/editor-e-checklist.md) | Campo de texto, checklist, esmaecimento, busca e conversores |
+| [editor-e-checklist.md](docs/arquitetura/editor-e-checklist.md) | Lista e editor da janela principal, checklist, esmaecimento, busca e conversores |
 | [persistencia.md](docs/arquitetura/persistencia.md) | Repositório, autosave, criptografia, formatos, configurações, falhas e log |
 
 ## Regras de arquitetura
@@ -58,7 +59,7 @@ A responsabilidade de cada arquivo está em "Organização do código", no `READ
 - **Núcleo independente:** `DearNotes.Core` nunca referencia o projeto WPF, para ser testado sem janelas; o aplicativo e os testes é que referenciam o Core.
 - **Ações e avisos:** botões usam `ICommand`, e mensagens passam por `IDialogService`, nunca `MessageBox`. Toda exclusão pede confirmação no ViewModel, inclusive por atalho.
 - **Testes:** comportamento novo no Core exige teste. Testes de IO usam `TemporaryDirectory` e nunca tocam em `%LocalAppData%`.
-- **Evolução:** dependência externa nova exige justificativa no README; hoje só há o xUnit, nos testes (fontes embutidas, DPAPI e AES-GCM não contam). Extraia interfaces quando um teste precisar, sem camadas cerimoniais.
+- **Evolução:** dependência externa nova exige justificativa em `visao-geral.md`; hoje só há o xUnit, nos testes (fontes embutidas, DPAPI e AES-GCM não contam). Extraia interfaces quando um teste precisar, sem camadas cerimoniais.
 - **Funcionalidade nova:** use as pastas e os namespaces existentes (`DearNotes.Models`, `.ViewModels`, `.Views`, `.Services`).
 
 ### Dados e segurança
@@ -70,7 +71,7 @@ A responsabilidade de cada arquivo está em "Organização do código", no `READ
 - **Criptografia:** nunca grave notas em texto puro, nem ignore a validação de integridade para "recuperar" um arquivo. Sem `notes.key`, as notas são irrecuperáveis.
 - **Falhas:** nunca ignore uma falha de IO. Se a chave ou a integridade falhar na abertura, encerre **sem sobrescrever** `notes.json`; se a gravação falhar, avise e preserve os dados em memória.
 - **Log:** nunca registre título, conteúdo de notas, chaves ou nonces.
-- **Formatos:** mudar o envelope ou o documento exige nova versão, migração, teste com o formato anterior e README atualizado. Mudar nome ou pasta exige migração que preserve os originais.
+- **Formatos:** mudar o envelope ou o documento exige nova versão, migração, teste com o formato anterior e `persistencia.md` atualizado. Mudar nome ou pasta exige migração que preserve os originais.
 - **Configurações:** `AppSettings` é uma instância compartilhada, lida e gravada só por `SettingsStore`; valor inválido volta ao padrão.
 - **Instância única:** não contorne o `Mutex`; não pode haver duas instâncias sobre o mesmo armazenamento.
 
@@ -107,7 +108,11 @@ A responsabilidade de cada arquivo está em "Organização do código", no `READ
 
 ## Documentação
 
-Atualize no **mesmo commit** o `README.md` e o documento de `docs/arquitetura/` do assunto sempre que mudar comportamento visível, arquivos ou responsabilidades, dados persistidos, comandos, dependências ou requisitos. Mude este arquivo só quando mudar uma regra, um comando ou a estrutura geral; detalhes de implementação vão para `docs/arquitetura/`.
+Atualize a documentação no **mesmo commit** da alteração. Cada informação fica em um só lugar; os outros apontam com link:
+
+- `README.md`: o que interessa a quem usa ou visita o projeto (funcionalidades, atalhos, requisitos, execução e arquivos de dados).
+- `docs/arquitetura/`: comportamento detalhado, responsabilidades, formatos e motivos.
+- Este arquivo: só regras, comandos e a estrutura geral.
 
 ## O que não fazer
 
