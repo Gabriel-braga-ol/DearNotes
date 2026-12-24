@@ -22,7 +22,14 @@ namespace DearNotes.ViewModels
 
         private readonly RelayCommand deleteNoteCommand;
 
+        private readonly ListCollectionView filteredNotes;
+
         private Note? selectedNote;
+
+        // A nota em edição não sai da lista enquanto o texto muda; ela é
+        // reavaliada pela busca quando deixa de ser a nota selecionada.
+        private Note? noteKeptVisible;
+
         private string searchText = string.Empty;
         private bool showOnlyDesk;
 
@@ -31,7 +38,7 @@ namespace DearNotes.ViewModels
         public string? LoadWarningMessage =>
             repository.LoadWarningMessage;
 
-        public ICollectionView FilteredNotes { get; }
+        public ICollectionView FilteredNotes => filteredNotes;
 
         public int VisibleNoteCount =>
             FilteredNotes.Cast<Note>().Count();
@@ -58,7 +65,7 @@ namespace DearNotes.ViewModels
             this.repository = repository;
             this.dialogService = dialogService;
 
-            FilteredNotes = new ListCollectionView(Notes)
+            filteredNotes = new ListCollectionView(Notes)
             {
                 Filter = MatchesSearch
             };
@@ -74,6 +81,7 @@ namespace DearNotes.ViewModels
 
             repository.SaveFailed += OnSaveFailed;
             Notes.CollectionChanged += OnNotesCollectionChanged;
+            SubscribeToNotes(Notes);
 
             SelectedNote = Notes.FirstOrDefault();
         }
@@ -92,7 +100,7 @@ namespace DearNotes.ViewModels
                 if (searchText == value) return;
 
                 searchText = value;
-                RefreshFilter();
+                ApplySearchToAllNotes();
 
                 Notify(nameof(SearchText));
             }
@@ -181,6 +189,7 @@ namespace DearNotes.ViewModels
         {
             repository.SaveFailed -= OnSaveFailed;
             Notes.CollectionChanged -= OnNotesCollectionChanged;
+            UnsubscribeFromNotes(Notes);
             repository.StopAutoSave();
         }
 
@@ -231,7 +240,15 @@ namespace DearNotes.ViewModels
                 repository.SavePendingChanges();
             }
 
+            Note? previouslyKeptNote = noteKeptVisible;
+
             selectedNote = value;
+            noteKeptVisible = value;
+
+            if (previouslyKeptNote is not null)
+            {
+                ReevaluateFilter(previouslyKeptNote);
+            }
 
             toggleDeskPinCommand.RaiseCanExecuteChanged();
             deleteNoteCommand.RaiseCanExecuteChanged();
@@ -242,6 +259,29 @@ namespace DearNotes.ViewModels
         private void RefreshFilter()
         {
             FilteredNotes.Refresh();
+            Notify(nameof(VisibleNoteCount));
+        }
+
+        private void ApplySearchToAllNotes()
+        {
+            // Uma busca nova vale também para a nota em edição.
+            noteKeptVisible = null;
+
+            RefreshFilter();
+            EnsureSelectionIsVisible();
+
+            noteKeptVisible = selectedNote;
+        }
+
+        private void ReevaluateFilter(Note note)
+        {
+            if (!Notes.Contains(note)) return;
+
+            // EditItem/CommitEdit reavalia o filtro só desta nota; Refresh
+            // recriaria a lista inteira e perderia a rolagem.
+            filteredNotes.EditItem(note);
+            filteredNotes.CommitEdit();
+
             Notify(nameof(VisibleNoteCount));
         }
 
@@ -265,7 +305,7 @@ namespace DearNotes.ViewModels
 
             string query = searchText.Trim();
 
-            if (query.Length == 0) return true;
+            if (query.Length == 0 || note == noteKeptVisible) return true;
 
             return note.Title.Contains(
                        query, StringComparison.OrdinalIgnoreCase)
@@ -277,7 +317,48 @@ namespace DearNotes.ViewModels
             object? sender,
             NotifyCollectionChangedEventArgs e)
         {
+            if (e.OldItems is not null)
+            {
+                UnsubscribeFromNotes(e.OldItems.OfType<Note>());
+            }
+
+            if (e.NewItems is not null)
+            {
+                SubscribeToNotes(e.NewItems.OfType<Note>());
+            }
+
             Notify(nameof(VisibleNoteCount));
+        }
+
+        private void SubscribeToNotes(IEnumerable<Note> notes)
+        {
+            foreach (Note note in notes)
+            {
+                note.PropertyChanged += OnNotePropertyChanged;
+            }
+        }
+
+        private void UnsubscribeFromNotes(IEnumerable<Note> notes)
+        {
+            foreach (Note note in notes)
+            {
+                note.PropertyChanged -= OnNotePropertyChanged;
+            }
+        }
+
+        // Notas editadas fora da seleção (no Desk, por exemplo) entram e saem
+        // da busca na hora; a nota selecionada espera a troca de seleção.
+        private void OnNotePropertyChanged(
+            object? sender,
+            PropertyChangedEventArgs e)
+        {
+            if (sender is not Note note || note == noteKeptVisible) return;
+
+            if (e.PropertyName is not (nameof(Note.Title) or nameof(Note.Content))) return;
+
+            if (searchText.Trim().Length == 0) return;
+
+            ReevaluateFilter(note);
         }
 
         private void OnSaveFailed(string message)

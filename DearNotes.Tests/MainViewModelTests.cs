@@ -207,6 +207,157 @@ namespace DearNotes.Tests
         }
 
         [Fact]
+        public void SearchText_WhenSelectedNoteDoesNotMatch_SelectsFirstMatch()
+        {
+            var repository = new FakeNotesRepository();
+            Note groceries = CreateNote("Mercado", "leite");
+            Note ideas = CreateNote("Ideias", "viagem");
+
+            repository.Notes.Add(groceries);
+            repository.Notes.Add(ideas);
+
+            using var viewModel = new MainViewModel(
+                repository,
+                new RecordingDialogService());
+
+            viewModel.SelectedNote = groceries;
+            viewModel.SearchText = "viagem";
+
+            Assert.Same(ideas, Assert.Single(VisibleNotes(viewModel)));
+            Assert.Same(ideas, viewModel.SelectedNote);
+        }
+
+        [Fact]
+        public void SearchText_WhenNothingMatches_ClearsSelection()
+        {
+            var repository = new FakeNotesRepository();
+            repository.Notes.Add(CreateNote("Mercado", "leite"));
+
+            using var viewModel = new MainViewModel(
+                repository,
+                new RecordingDialogService());
+
+            viewModel.SearchText = "viagem";
+
+            Assert.Empty(VisibleNotes(viewModel));
+            Assert.Null(viewModel.SelectedNote);
+        }
+
+        [Fact]
+        public void EditingSelectedNote_WhenItStopsMatching_KeepsItVisible()
+        {
+            var repository = new FakeNotesRepository();
+            Note groceries = CreateNote("Mercado", "leite");
+
+            repository.Notes.Add(groceries);
+
+            using var viewModel = new MainViewModel(
+                repository,
+                new RecordingDialogService());
+
+            viewModel.SearchText = "leite";
+            groceries.Content = "pão";
+
+            Assert.Same(groceries, Assert.Single(VisibleNotes(viewModel)));
+            Assert.Same(groceries, viewModel.SelectedNote);
+        }
+
+        [Fact]
+        public void SelectedNote_WhenEditedNoteNoLongerMatches_RemovesItFromList()
+        {
+            var repository = new FakeNotesRepository();
+            Note groceries = CreateNote("Mercado", "leite");
+            Note bakery = CreateNote("Padaria", "leite e pão");
+
+            repository.Notes.Add(groceries);
+            repository.Notes.Add(bakery);
+
+            using var viewModel = new MainViewModel(
+                repository,
+                new RecordingDialogService());
+
+            viewModel.SearchText = "leite";
+            groceries.Content = "ovos";
+
+            viewModel.SelectedNote = bakery;
+
+            Assert.Same(bakery, Assert.Single(VisibleNotes(viewModel)));
+            Assert.Equal(1, viewModel.VisibleNoteCount);
+        }
+
+        [Fact]
+        public void SearchText_WhenChangedWhileEditing_AppliesToEditedNote()
+        {
+            var repository = new FakeNotesRepository();
+            Note groceries = CreateNote("Mercado", "leite");
+
+            repository.Notes.Add(groceries);
+
+            using var viewModel = new MainViewModel(
+                repository,
+                new RecordingDialogService());
+
+            viewModel.SearchText = "leite";
+            groceries.Content = "ovos";
+            viewModel.SearchText = "lei";
+
+            Assert.Empty(VisibleNotes(viewModel));
+            Assert.Null(viewModel.SelectedNote);
+        }
+
+        [Fact]
+        public void EditingOtherNote_WhenItStartsOrStopsMatching_UpdatesList()
+        {
+            var repository = new FakeNotesRepository();
+            Note groceries = CreateNote("Mercado", "leite");
+            Note deskNote = CreateNote("Desk", "ovos");
+
+            repository.Notes.Add(groceries);
+            repository.Notes.Add(deskNote);
+
+            using var viewModel = new MainViewModel(
+                repository,
+                new RecordingDialogService());
+
+            viewModel.SearchText = "leite";
+
+            deskNote.Content = "leite condensado";
+
+            Assert.Equal(
+                new[] { groceries, deskNote },
+                VisibleNotes(viewModel));
+            Assert.Equal(2, viewModel.VisibleNoteCount);
+
+            deskNote.Title = "Desk";
+            deskNote.Content = "açúcar";
+
+            Assert.Same(groceries, Assert.Single(VisibleNotes(viewModel)));
+            Assert.Equal(1, viewModel.VisibleNoteCount);
+        }
+
+        [Fact]
+        public void EditingRemovedNote_DoesNotAffectList()
+        {
+            var repository = new FakeNotesRepository();
+            Note groceries = CreateNote("Mercado", "leite");
+            Note removed = CreateNote("Removida", "ovos");
+
+            repository.Notes.Add(groceries);
+            repository.Notes.Add(removed);
+
+            using var viewModel = new MainViewModel(
+                repository,
+                new RecordingDialogService());
+
+            viewModel.SearchText = "leite";
+            repository.RemoveNote(removed);
+
+            removed.Content = "leite";
+
+            Assert.Same(groceries, Assert.Single(VisibleNotes(viewModel)));
+        }
+
+        [Fact]
         public async Task ConfirmCloseAsync_WhenFlushFails_AsksConfirmation()
         {
             var repository = new FakeNotesRepository
