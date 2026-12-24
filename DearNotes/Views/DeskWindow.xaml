@@ -4,6 +4,7 @@
         xmlns:converters="clr-namespace:DearNotes.Views.Converters"
         xmlns:behaviors="clr-namespace:DearNotes.Views.Behaviors"
         Title="DearNotes — Desk"
+        Icon="{StaticResource AppIcon}"
         Width="40"
         Height="620"
         WindowStyle="None"

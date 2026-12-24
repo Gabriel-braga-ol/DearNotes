@@ -8,6 +8,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         mc:Ignorable="d"
         Title="DearNotes"
+        Icon="{StaticResource AppIcon}"
         Height="720"
         Width="1060"
         MinHeight="560"
@@ -299,12 +300,19 @@ TextOptions.TextRenderingMode="Grayscale"
 
             <!-- Barra de título personalizada, arrastável pela área nativa do WindowChrome. -->
             <Grid Grid.Row="0">
-                <TextBlock Text="DearNotes"
-                           Margin="20,0,0,0"
-                           VerticalAlignment="Center"
-                           FontSize="{StaticResource WindowTitleFontSize}"
-                           FontWeight="{StaticResource UiTitleFontWeight}"
-                           Foreground="{StaticResource AppTextSecondaryBrush}"/>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Margin="20,0,0,0">
+
+                    <Image Style="{StaticResource TitleBarIconStyle}"/>
+
+                    <TextBlock Text="DearNotes"
+                               VerticalAlignment="Center"
+                               FontSize="{StaticResource WindowTitleFontSize}"
+                               FontWeight="{StaticResource UiTitleFontWeight}"
+                               Foreground="{StaticResource AppTextSecondaryBrush}"/>
+                </StackPanel>
 
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Right"
