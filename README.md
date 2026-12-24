@@ -284,7 +284,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/ViewModels/RelayCommand{T}.cs` | `ICommand` com parâmetro tipado, usada pelo seletor de cor. |
 | `DearNotes/Themes/Theme.xaml` | Paleta de brushes, tipografia compartilhada pelas janelas (famílias `UiFontFamily`, `TitleFontFamily`, `HandFontFamily` e `IconFontFamily`, pesos, tamanhos e alturas de linha) e o estilo `CircleIconButtonStyle` dos botões circulares. As fontes dos títulos e do texto e os tamanhos do texto são os padrões que `NoteFontThemeService` substitui conforme as Configurações. Carregada em `App.xaml`. |
 | `DearNotes/Assets/app.ico` | Ícone do aplicativo (16, 24, 32, 48, 64 e 256 px), usado no executável e embutido como recurso para as janelas (`AppIcon`, no tema). |
-| `docs/` | Logo do DearNotes para a documentação (`logo.png` e `logo.svg`). |
+| `docs/logo.png` e `docs/logo.svg` | Logo do DearNotes para a documentação. |
 | `DearNotes/Views/Converters/LargestIconFrameConverter.cs` | Maior tamanho do ícone para a barra de título, nítido em telas com escala de DPI. |
 | `DearNotes/Fonts/` | Fontes embutidas (Inter, Nunito, DM Sans, Lora, Excalifont, Patrick Hand, Gochi Hand, Kalam e Shantell Sans) e suas licenças, também embutidas. |
 | `DearNotes/Themes/NoteTextEditor.xaml` | Estilo do campo de texto das notas nos dois editores: o modelo do `TextBox` com a camada da checklist e o conversor do conteúdo. |
@@ -296,6 +296,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/DeskGeometryTests.cs` | Casos de encaixe, DPI, posição relativa, escolha de lado, disposição do leque, deslize e escolha da carta, botão **+**, editor e arraste. |
 | `DearNotes.Tests/NoteStorageTests.cs` e `DeskPositionStoreTests.cs` | Gravação, leitura, validação, migração, criptografia, limites e preservação de arquivos inválidos. |
 | `DearNotes.Tests/AesGcmNoteEncryptionTests.cs` | Ida e volta da criptografia, nonces únicos, adulteração de conteúdo e tag, chave incorreta e tamanhos inválidos. |
+| `DearNotes.Tests/TemporaryDirectory.cs` | Pasta temporária descartável para os testes de leitura e gravação de arquivos. |
 | `DearNotes.Tests/FixedKeyProvider.cs` | Chave fixa usada apenas nos testes para tornar a criptografia determinística e isolada do DPAPI. |
 | `DearNotes.Tests/NotesAutoSaverTests.cs` | Gravação em segundo plano, coalescência de snapshots, falhas e gravação síncrona de emergência. |
 | `DearNotes.Tests/NoteTests.cs` | Identidade, datas, notificação de atualização e independência das cópias usadas pelo autosave. |
@@ -311,7 +312,8 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/DeskNoteWindowTests.cs` | Limites da janela de notas do leque, contagem das notas restantes e avanço por página. |
 | `DearNotes.Tests/FakeNotesRepository.cs`, `RecordingDialogService.cs` e `RecordingSettingsStore.cs` | Dublês de `INotesRepository`, `IDialogService` e `ISettingsStore` usados nos testes de ViewModel. |
 | `DearNotes/app.manifest` | Configuração de reconhecimento de DPI por monitor (`PerMonitorV2`). |
-| `AGENTS.md` | Regras de arquitetura, convenções de código, comandos e restrições; deve ser consultado antes de alterar o projeto. |
+| `AGENTS.md` | Regras curtas de arquitetura, convenções de código, comandos e restrições; deve ser consultado antes de alterar o projeto. |
+| `docs/arquitetura/` | Detalhes de implementação, lidos conforme a tarefa: [tipografia e tema](docs/arquitetura/tipografia-e-tema.md), [Desk e janelas](docs/arquitetura/desk.md), [editor, checklist e busca](docs/arquitetura/editor-e-checklist.md) e [persistência](docs/arquitetura/persistencia.md). |
 | `.editorconfig` e `Directory.Build.props` | Estilo de código compartilhado, analisadores no nível mais recente e avisos tratados como erro. |
 | `.gitattributes` | Normalização de fim de linha entre o índice e a cópia de trabalho no Windows. |
 | `.github/workflows/ci.yml` | Pipeline de integração contínua: formatação, build e testes em `windows-latest`. |
