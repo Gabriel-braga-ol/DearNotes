@@ -5,28 +5,49 @@
     <!--
         Tipografia: todas as famílias, pesos, tamanhos e alturas de linha das
         janelas. As fontes ficam embutidas em Fonts/ como Resource; o caminho
-        relativo parte desta pasta (Themes/). Para testar outra fonte
-        manuscrita, troque só HandFontFamily por ../Fonts/#Patrick Hand,
-        ../Fonts/#Gochi Hand ou ../Fonts/#Kalam, que também estão embutidas.
-        A Excalifont é a fonte manuscrita do Excalidraw.
+        relativo parte desta pasta (Themes/). A Excalifont é a fonte
+        manuscrita do Excalidraw.
+
+        TitleFontFamily/TitleFontWeight (títulos das notas), HandFontFamily
+        (texto das notas) e os tamanhos do texto abaixo são os valores
+        padrão: NoteFontThemeService os substitui em Application.Resources
+        conforme as Configurações, a partir da lista NoteFonts. Por isso as
+        Views os usam com DynamicResource. UiFontFamily não muda.
     -->
     <FontFamily x:Key="UiFontFamily">../Fonts/#Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="TitleFontFamily">../Fonts/#Inter</FontFamily>
     <FontFamily x:Key="HandFontFamily">../Fonts/#Excalifont</FontFamily>
+    <!-- Ícones do sistema: Segoe Fluent Icons no Windows 11, Segoe MDL2 Assets no Windows 10. -->
+    <FontFamily x:Key="IconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
     <!-- As fontes manuscritas só têm o peso regular: negrito e itálico seriam sintetizados. -->
     <FontWeight x:Key="HandFontWeight">Normal</FontWeight>
     <FontStyle x:Key="HandFontStyle">Normal</FontStyle>
     <FontWeight x:Key="ButtonFontWeight">Medium</FontWeight>
     <FontWeight x:Key="CapsLabelFontWeight">SemiBold</FontWeight>
+    <!-- Peso dos títulos das notas; depende da fonte escolhida. -->
     <FontWeight x:Key="TitleFontWeight">SemiBold</FontWeight>
+    <!-- Peso dos títulos da interface (barra da janela, estados vazios), que usam a UiFontFamily. -->
+    <FontWeight x:Key="UiTitleFontWeight">SemiBold</FontWeight>
     <FontWeight x:Key="HeadingFontWeight">Bold</FontWeight>
 
-    <!-- Texto das notas. O WPF recebe a altura de linha em pixels: tamanho × 1,55. -->
+    <!--
+        Texto das notas. O WPF recebe a altura de linha em pixels: tamanho × 1,55.
+        A escala da fonte escolhida multiplica tamanhos e alturas de linha.
+    -->
     <sys:Double x:Key="NoteBodyFontSize">22</sys:Double>
     <sys:Double x:Key="NoteBodyLineHeight">34.1</sys:Double>
     <sys:Double x:Key="DeskNoteBodyFontSize">19</sys:Double>
     <sys:Double x:Key="DeskNoteBodyLineHeight">29.45</sys:Double>
     <sys:Double x:Key="NotePreviewFontSize">15</sys:Double>
+
+    <!-- Configurações: nome da fonte escrito nela mesma e a prévia logo abaixo. -->
+    <sys:Double x:Key="SettingsSectionFontSize">13</sys:Double>
+    <sys:Double x:Key="FontOptionNameFontSize">15</sys:Double>
+    <sys:Double x:Key="FontOptionPreviewFontSize">13</sys:Double>
+
+    <!-- Botões circulares só com ícone (nova nota, configurações). -->
+    <sys:Double x:Key="CircleIconGlyphFontSize">14</sys:Double>
 
     <!-- Faixa da base do texto que esmaece quando a nota passa da área visível. -->
     <sys:Double x:Key="NoteOverflowFadeHeight">40</sys:Double>
@@ -130,5 +151,57 @@
     <SolidColorBrush x:Key="EditorDividerBrush" Color="#2E2C2A24"/>
     <SolidColorBrush x:Key="EditorSelectionBrush" Color="#402C2A24"/>
     <SolidColorBrush x:Key="EmptyStateIconBrush" Color="#E9E0D1"/>
+    <SolidColorBrush x:Key="CircleIconFocusBrush" Color="#8A8173"/>
+
+    <!--
+        Botão circular só com ícone: mesmo fundo, hover e pressionado do botão
+        em pílula da janela principal. O ícone vem como conteúdo (Path ou glifo)
+        e herda Foreground.
+    -->
+    <Style x:Key="CircleIconButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Background" Value="{StaticResource ActionPillBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource AppTextSecondaryBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root">
+                        <Ellipse x:Name="Circle"
+                                 Fill="{TemplateBinding Background}"/>
+                        <Ellipse x:Name="FocusRing"
+                                 Stroke="{StaticResource CircleIconFocusBrush}"
+                                 StrokeThickness="1.5"
+                                 Opacity="0"/>
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1"/>
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.7"/>
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource ActionPillHoverBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
 
 </ResourceDictionary>

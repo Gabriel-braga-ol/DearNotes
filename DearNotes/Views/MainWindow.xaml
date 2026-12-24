@@ -303,7 +303,7 @@ TextOptions.TextRenderingMode="Grayscale"
                            Margin="20,0,0,0"
                            VerticalAlignment="Center"
                            FontSize="{StaticResource WindowTitleFontSize}"
-                           FontWeight="{StaticResource TitleFontWeight}"
+                           FontWeight="{StaticResource UiTitleFontWeight}"
                            Foreground="{StaticResource AppTextSecondaryBrush}"/>
 
                 <StackPanel Orientation="Horizontal"
@@ -426,11 +426,34 @@ TextOptions.TextRenderingMode="Grayscale"
                                 </Border>
                             </StackPanel>
 
-                            <Button HorizontalAlignment="Right"
-                                    Style="{StaticResource PillButtonStyle}"
-                                    Content="+ Nova nota"
-                                    Command="{Binding CreateNoteCommand}"
-                                    AutomationProperties.Name="Criar nova nota"/>
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                <Button Style="{StaticResource CircleIconButtonStyle}"
+                                        Command="{Binding CreateNoteCommand}"
+                                        ToolTip="Nova nota"
+                                        AutomationProperties.Name="Criar nova nota">
+                                    <Path Width="12"
+                                          Height="12"
+                                          Data="M 6,0 V 12 M 0,6 H 12"
+                                          Stroke="{Binding Foreground,
+                                                           RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.6"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"/>
+                                </Button>
+
+                                <Button Margin="8,0,0,0"
+                                        Style="{StaticResource CircleIconButtonStyle}"
+                                        Command="{Binding OpenSettingsCommand}"
+                                        ToolTip="Configurações"
+                                        AutomationProperties.Name="Configurações">
+                                    <!-- Glifo "Settings" (U+E713) das fontes de ícones do Windows. -->
+                                    <TextBlock Text="&#xE713;"
+                                               FontFamily="{StaticResource IconFontFamily}"
+                                               FontSize="{StaticResource CircleIconGlyphFontSize}"/>
+                                </Button>
+                            </StackPanel>
                         </Grid>
 
                         <Border Grid.Row="1"
@@ -576,10 +599,12 @@ TextOptions.TextRenderingMode="Grayscale"
                                                            TextWrapping="NoWrap">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
+                                                            <Setter Property="FontFamily"
+                                                                    Value="{DynamicResource TitleFontFamily}"/>
                                                             <Setter Property="FontSize"
                                                                     Value="{StaticResource ListTitleFontSize}"/>
                                                             <Setter Property="FontWeight"
-                                                                    Value="{StaticResource TitleFontWeight}"/>
+                                                                    Value="{DynamicResource TitleFontWeight}"/>
                                                             <Setter Property="Text"
                                                                     Value="{Binding Title}"/>
                                                             <Setter Property="Foreground"
@@ -589,6 +614,9 @@ TextOptions.TextRenderingMode="Grayscale"
                                                                              Value="">
                                                                     <Setter Property="Text"
                                                                             Value="Sem título"/>
+                                                                    <!-- O itálico de "Sem título" só existe na Inter embutida. -->
+                                                                    <Setter Property="FontFamily"
+                                                                            Value="{StaticResource UiFontFamily}"/>
                                                                     <Setter Property="FontStyle"
                                                                             Value="Italic"/>
                                                                     <Setter Property="FontWeight"
@@ -601,10 +629,10 @@ TextOptions.TextRenderingMode="Grayscale"
                                                     </TextBlock.Style>
                                                 </TextBlock>
 
-                                                <TextBlock FontFamily="{StaticResource HandFontFamily}"
+                                                <TextBlock FontFamily="{DynamicResource HandFontFamily}"
                                                            FontWeight="{StaticResource HandFontWeight}"
                                                            FontStyle="{StaticResource HandFontStyle}"
-                                                           FontSize="{StaticResource NotePreviewFontSize}"
+                                                           FontSize="{DynamicResource NotePreviewFontSize}"
                                                            Margin="0,2,0,0"
                                                            TextTrimming="CharacterEllipsis"
                                                            TextWrapping="NoWrap">
@@ -826,8 +854,9 @@ TextOptions.TextRenderingMode="Grayscale"
                                                                 UpdateSourceTrigger=PropertyChanged,
                                                                 TargetNullValue='',
                                                                 FallbackValue=''}"
+                                                 FontFamily="{DynamicResource TitleFontFamily}"
                                                  FontSize="{StaticResource NoteTitleFontSize}"
-                                                 FontWeight="{StaticResource TitleFontWeight}"
+                                                 FontWeight="{DynamicResource TitleFontWeight}"
                                                  TextWrapping="NoWrap"
                                                  Foreground="{StaticResource EditorTextBrush}"
                                                  Background="Transparent"
@@ -838,8 +867,9 @@ TextOptions.TextRenderingMode="Grayscale"
                                                  AutomationProperties.Name="Título da nota"/>
 
                                         <TextBlock Text="Título"
+                                                   FontFamily="{DynamicResource TitleFontFamily}"
                                                    FontSize="{StaticResource NoteTitleFontSize}"
-                                                   FontWeight="{StaticResource TitleFontWeight}"
+                                                   FontWeight="{DynamicResource TitleFontWeight}"
                                                    Foreground="{StaticResource EditorMutedTextBrush}"
                                                    IsHitTestVisible="False">
                                             <TextBlock.Style>
@@ -878,12 +908,12 @@ TextOptions.TextRenderingMode="Grayscale"
                                                             TargetNullValue='',
                                                             FallbackValue=''}"
                                              behaviors:ChecklistEditor.NoteColor="{Binding SelectedNote.Color}"
-                                             FontFamily="{StaticResource HandFontFamily}"
+                                             FontFamily="{DynamicResource HandFontFamily}"
                                              FontWeight="{StaticResource HandFontWeight}"
                                              FontStyle="{StaticResource HandFontStyle}"
-                                             TextBlock.LineHeight="{StaticResource NoteBodyLineHeight}"
+                                             TextBlock.LineHeight="{DynamicResource NoteBodyLineHeight}"
                                              TextBlock.LineStackingStrategy="BlockLineHeight"
-                                             FontSize="{StaticResource NoteBodyFontSize}"
+                                             FontSize="{DynamicResource NoteBodyFontSize}"
                                              AcceptsReturn="True"
                                              TextWrapping="Wrap"
                                              VerticalContentAlignment="Top"
@@ -897,12 +927,12 @@ TextOptions.TextRenderingMode="Grayscale"
                                              AutomationProperties.Name="Conteúdo da nota"/>
 
                                     <TextBlock Text="Comece a escrever…"
-                                               FontFamily="{StaticResource HandFontFamily}"
+                                               FontFamily="{DynamicResource HandFontFamily}"
                                                FontWeight="{StaticResource HandFontWeight}"
                                                FontStyle="{StaticResource HandFontStyle}"
-                                               TextBlock.LineHeight="{StaticResource NoteBodyLineHeight}"
+                                               TextBlock.LineHeight="{DynamicResource NoteBodyLineHeight}"
                                                TextBlock.LineStackingStrategy="BlockLineHeight"
-                                               FontSize="{StaticResource NoteBodyFontSize}"
+                                               FontSize="{DynamicResource NoteBodyFontSize}"
                                                Foreground="{StaticResource EditorMutedTextBrush}"
                                                IsHitTestVisible="False">
                                         <TextBlock.Style>
@@ -985,7 +1015,7 @@ TextOptions.TextRenderingMode="Grayscale"
                                            Margin="0,16,0,0"
                                            HorizontalAlignment="Center"
                                            FontSize="{StaticResource EmptyStateTitleFontSize}"
-                                           FontWeight="{StaticResource TitleFontWeight}"
+                                           FontWeight="{StaticResource UiTitleFontWeight}"
                                            Foreground="{StaticResource AppTextSecondaryBrush}"/>
 
                                 <TextBlock Text="As alterações são salvas automaticamente."
