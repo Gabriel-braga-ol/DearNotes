@@ -35,7 +35,7 @@ A solução tem três projetos: `DearNotes` (WPF), `DearNotes.Core` (modelos, pe
 - `DearNotes/`: aplicativo WPF, com inicialização em `App.xaml.cs`, `ViewModels/`, `Views/` (janelas, controles, conversores e behaviors), `Services/`, `Themes/`, `Fonts/` e `Assets/`.
 - `DearNotes.Core/`: `Models/` e `Services/` com modelos, persistência, criptografia e geometria, sem WPF.
 - `DearNotes.Tests/`: testes xUnit do Core, dos ViewModels e dos recursos do tema.
-- `docs/`: logo, capturas de tela e, em `arquitetura/`, os detalhes de implementação.
+- `docs/`: logo, demonstração em GIF e, em `arquitetura/`, os detalhes de implementação.
 - `.github/`: CI com formatação, build e testes. `.opencode/`: skills locais para agentes.
 
 O papel de cada pasta está em [visao-geral.md](docs/arquitetura/visao-geral.md).

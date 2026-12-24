@@ -39,7 +39,7 @@ As regras curtas ficam no [AGENTS.md](../../AGENTS.md).
 | `DearNotes/Fonts/` e `DearNotes/Assets/` | Fontes, com as licenças, e o ícone, embutidos como `Resource` |
 | `DearNotes.Core/Models/` | Nota, documentos persistidos, configurações, paleta, fontes selecionáveis e regras da checklist |
 | `DearNotes.Core/Services/` | Stores, criptografia, fila de autosave, caminhos e geometria |
-| `docs/` | Logo, capturas de tela e estes documentos |
+| `docs/` | Logo, demonstração em GIF e estes documentos |
 
 ## Inicialização e dependências injetadas
 

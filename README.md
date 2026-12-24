@@ -4,17 +4,9 @@
 
 Aplicativo de notas para Windows, feito em **C# com WPF (.NET 10)**, com salvamento automático, notas cifradas no disco e um painel lateral para manter as mais importantes sempre à mão.
 
-## Capturas de tela
+## Demonstração
 
-<!-- Imagens esperadas em docs/screenshots/: janela.png e desk.gif. -->
-
-**Janela principal**
-
-<img src="docs/screenshots/janela.png" width="800" alt="Janela principal do DearNotes, com a lista de notas e o editor">
-
-**Modo Desk**
-
-<img src="docs/screenshots/desk.gif" width="800" alt="Desk abrindo o leque de notas na lateral da tela">
+<img src="docs/screenshots/desk.gif" width="800" alt="Demonstração do DearNotes: a janela principal com a lista de notas e o Desk abrindo as notas fixadas na lateral da tela">
 
 ## Funcionalidades
 
