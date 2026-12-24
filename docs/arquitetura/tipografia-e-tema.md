@@ -16,7 +16,21 @@ As regras curtas ficam no [AGENTS.md](../../AGENTS.md); aqui estão os detalhes 
 - `TitleFontFamily` com `TitleFontWeight` vale só para os títulos das notas: a lista lateral, o campo e o marcador "Título" do editor principal, as cartas do leque e o editor do Desk ("Sem título", em itálico, continua na `UiFontFamily`, a única com itálico embutido).
 - `HandFontFamily` vale apenas para o conteúdo das notas: os campos de texto dos editores, o marcador "Comece a escrever…" sobre eles, a prévia da lista e o texto das cartas do Desk, sempre com `HandFontWeight` e `HandFontStyle` (regular, sem itálico) e, fora a prévia cinza da lista, com `HandTextBrush` (`#3A3A3A`), porque as fontes manuscritas não têm outras variações.
 
+### Tamanhos
+
+| Texto | Tamanho |
+| --- | --- |
+| Corpo da nota na janela principal | 22 px, altura de linha de 1,55 |
+| Corpo da nota no Desk | 19 px, altura de linha de 1,55 |
+| Prévia da lista | 15 px, em uma linha com reticências |
+| Título da nota | 17 px |
+| Metadados | 12 px |
+| Botões e abas | 13 px |
+| Rótulos em caixa alta | 11 px |
+
 ### Fontes selecionáveis
+
+- Nas Configurações, cada opção aparece escrita na própria fonte (`FontOptionFamilyConverter` e `FontOptionWeightConverter`), com uma prévia curta: "Ideia de projeto" nos títulos e "- comprar pão e café" no texto. Títulos e texto são escolhidos de forma independente.
 
 - As fontes selecionáveis ficam numa lista só, `NoteFonts` (no Core: nome mostrado, família, peso e escala dos tamanhos do texto), usada pelos seletores, pela validação de `settings.json` e por `NoteFontThemeService`; para oferecer uma fonte nova, acrescente-a ali e embuta o arquivo, sem duplicar a lista em Views ou ViewModels.
 - As manuscritas usam peso Normal (negrito seria sintetizado) e as demais fontes de título, SemiBold.
@@ -53,7 +67,13 @@ As regras curtas ficam no [AGENTS.md](../../AGENTS.md); aqui estão os detalhes 
 | `DMSans-SemiBold.ttf` | Opção de título (só SemiBold). |
 | `Lora-SemiBold.ttf` | Opção de título (só SemiBold). |
 
-Cada família tem a licença ao lado, em `<Família>-OFL.txt`.
+Origem dos arquivos:
+
+- A Excalifont foi convertida de WOFF2 para TTF sem alterações, porque o WPF não lê WOFF2.
+- DM Sans e Lora vêm dos arquivos estáticos dos repositórios de origem.
+- Nunito e Shantell Sans vêm das instâncias estáticas servidas pelo Google Fonts.
+
+Todas usam a SIL Open Font License 1.1, com a licença ao lado, em `<Família>-OFL.txt`. São embutidas para que a aparência não dependa do que está instalado.
 
 ## Ícone do aplicativo
 
@@ -68,6 +88,7 @@ Cada família tem a licença ao lado, em `<Família>-OFL.txt`.
 
 ## Cor da nota e seletor de cor
 
+- Notas novas recebem uma cor da paleta automaticamente. Uma nota com cor de uma paleta anterior a mantém, sem amostra destacada, até que outra seja escolhida.
 - As cores disponíveis vêm de `NotePalette`, no Core, usada pelo `NotesRepository` na criação e exposta pelos dois ViewModels (`NoteColors`).
 - Os editores usam o estilo `NoteColorPickerStyle` (`Themes/NoteColorPicker.xaml`): cada amostra é um botão que executa `ChangeNoteColorCommand`, e o ViewModel só aceita cores da paleta.
 - Não ligue o seletor a `Note.Color` por `SelectedItem` em duas vias, que pode gravar `null` quando a cor da nota não está na paleta, e não duplique a paleta em Views ou ViewModels.

@@ -6,19 +6,58 @@ As regras curtas ficam no [AGENTS.md](../../AGENTS.md); aqui estão os detalhes 
 
 ## Arquivos de dados
 
-Nunca versione esses arquivos nem os trate como código:
+A lista de arquivos e o cuidado com backups estão no [README](../../README.md#onde-ficam-os-dados). Nunca versione esses arquivos nem os trate como código.
 
-- `%LocalAppData%\DearNotes\notes.json` — envelope JSON com o documento de notas cifrado (AES-GCM), identificadores, datas e estado de fixação no Desk.
-- `%LocalAppData%\DearNotes\notes.key` — chave de 256 bits protegida pelo DPAPI no escopo do usuário atual. Sem ela, `notes.json` não pode ser recuperado.
-- `%LocalAppData%\DearNotes\desk_position.json` — monitor, lado e posição do Desk.
-- `%LocalAppData%\DearNotes\settings.json` — Configurações em texto puro (`DeskAlwaysOnTop`, `TitleFont`, `BodyFont`), sem dados das notas.
-- `%LocalAppData%\DearNotes\notes-invalid-<id>.json` — cópia preservada quando o arquivo principal é inválido, mantendo no máximo as **5** mais recentes.
-- `%LocalAppData%\SideNotes\...` — instalação anterior; origem da migração automática, mantida como cópia de segurança.
+### `notes.json`
 
-## Limites
+Envelope JSON com o documento de notas cifrado:
 
-- O leque do Desk mostra no máximo **8 notas** de cada vez (não há limite de notas fixadas), **5 cópias inválidas** preservadas e autosave **1 segundo após a última alteração**.
-- A gravação ocorre em segundo plano, com apenas o snapshot mais recente pendente, e novas tentativas em intervalos crescentes (até 30 s) quando falha.
+```json
+{
+  "Protection": "dpapi-aes-gcm",
+  "FormatVersion": 1,
+  "KeyId": "A1B2C3D4E5F60708",
+  "Nonce": "…",
+  "Tag": "…",
+  "Ciphertext": "…"
+}
+```
+
+Depois de decifrado, o conteúdo é o documento versionado:
+
+```json
+{
+  "SchemaVersion": 1,
+  "Notes": [
+    {
+      "Id": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "Title": "Compras",
+      "Content": "Leite",
+      "Color": "#A7E3CC",
+      "IsPinnedToDesk": false,
+      "CreatedAt": "2026-11-16T12:34:56+00:00",
+      "UpdatedAt": "2026-11-16T12:40:00+00:00"
+    }
+  ]
+}
+```
+
+`Content` é texto simples; os itens de checklist ficam nele em markdown, sem mudar o formato do arquivo.
+
+### `desk_position.json`
+
+- Guarda o identificador do monitor, o lado e a posição vertical, proporcional à área disponível.
+- Sem o monitor salvo, ou em um arquivo antigo sem o identificador, o Desk usa o monitor principal. Arquivo ausente ou inválido resulta na posição padrão: lado direito, centralizado, no monitor principal.
+
+### `settings.json`
+
+```json
+{
+  "DeskAlwaysOnTop": false,
+  "TitleFont": "Inter",
+  "BodyFont": "Excalifont"
+}
+```
 
 ## Repositório: fonte única de verdade
 
@@ -33,6 +72,8 @@ Nunca versione esses arquivos nem os trate como código:
 
 ## Autosave em segundo plano
 
+- A gravação começa **1 segundo após a última alteração**. Se falhar, há novas tentativas em intervalos crescentes, até 30 s.
+- `NoteStorage` escreve em `notes.json.tmp` e depois substitui o arquivo principal.
 - A serialização e a escrita recebem um snapshot imutável das notas e nunca rodam na thread da interface.
 - Uma única gravação pode estar em andamento; snapshots pendentes são substituídos pelo mais recente.
 - Uma falha inesperada libera a fila e é comunicada como falha de gravação, para que o encerramento nunca fique esperando.
@@ -47,22 +88,28 @@ Nunca versione esses arquivos nem os trate como código:
 
 - `notes.json` é sempre gravado como envelope cifrado por `AesGcmNoteEncryption`, com chave fornecida por `IKeyProvider` e protegida pelo DPAPI.
 - Não grave notas em texto puro no disco, não registre chaves, nonces ou conteúdo em log e não desative a validação da tag para "recuperar" um arquivo.
-- A chave (`notes.key`) deve ser copiada junto de qualquer backup manual; sem ela, as notas cifradas são irrecuperáveis.
+- A chave de 256 bits é aleatória, fica em `notes.key`, protegida no escopo do usuário atual, e é zerada da memória após cada operação.
+- Cada gravação usa um nonce aleatório; a tag de autenticação detecta alterações no arquivo.
 
 ## Envelope versionado
 
-- Mudanças no envelope exigem incremento de `ProtectedNotesFile.CurrentFormatVersion`, migração dos arquivos existentes (incluindo os cifrados), testes com o formato anterior e atualização do README.
+- Mudanças no envelope exigem incremento de `ProtectedNotesFile.CurrentFormatVersion`, migração dos arquivos existentes (incluindo os cifrados), testes com o formato anterior e atualização deste documento.
 - O `SchemaVersion` interno continua versionando o documento de notas.
 
 ## Compatibilidade de dados
 
-- `notes.json` é um envelope cifrado com `Protection` e `FormatVersion` (atualmente **1**).
-- O documento decifrado usa `SchemaVersion` (atualmente **1**) e contém a lista de notas.
-- Mudanças de formato exigem incremento da versão, migração dos dados existentes, testes com o formato anterior e atualização do README.
-- Os formatos legados — lista simples de notas e documento versionado em texto puro — continuam sendo lidos e são cifrados no próximo salvamento.
-- Uma cor ausente ou fora do formato `#RRGGBB` não invalida o arquivo: `NoteStorage` substitui só essa cor por `NotePalette.DefaultColor`.
-- Versões futuras são tratadas como dados inválidos, com cópia de segurança preservada; são mantidas no máximo **5** cópias `notes-invalid-*`.
+- `FormatVersion` (envelope) e `SchemaVersion` (documento) estão na versão **1**. Mudanças no documento seguem as mesmas exigências do envelope.
+- Os formatos legados — lista simples de notas e documento versionado em texto puro — continuam sendo lidos e são cifrados no próximo salvamento. Na lista simples, cada nota recebe um identificador e a data atual como criação e atualização.
+- Uma cor ausente ou fora do formato `#RRGGBB` não invalida o arquivo: `NoteStorage` substitui só essa cor por `NotePalette.DefaultColor`, gravada no próximo salvamento.
+- Versões futuras são tratadas como dados inválidos, com cópia de segurança preservada; são mantidas no máximo **5** cópias `notes-invalid-<id>.json`, e as mais antigas são removidas.
+- A cópia inválida preserva os bytes originais (cifrados ou em texto puro), e o aplicativo informa onde ela ficou.
 - Mudanças de nome ou de pasta de armazenamento exigem migração automática e preservação dos arquivos antigos.
+
+### Migração do SideNotes
+
+- Na primeira execução como DearNotes, `StorageMigration` copia `notes.json` e `desk_position.json` de `%LocalAppData%\SideNotes`, se existirem.
+- Os arquivos antigos ficam como cópia de segurança, e uma marca interna evita repetir a cópia.
+- Se a migração falhar, o aplicativo encerra sem prosseguir.
 
 ## Configurações
 
@@ -87,13 +134,13 @@ Nunca versione esses arquivos nem os trate como código:
 ## Log sem dados sensíveis
 
 - Falhas inesperadas são registradas em `%LocalAppData%\DearNotes\logs\app.log`; nunca registre título ou conteúdo de notas no log.
+- O arquivo é rotacionado ao atingir cerca de 1 MB.
 
 ## Instância única
 
-- O aplicativo usa um `Mutex` nomeado.
+- O aplicativo usa um `Mutex` nomeado; uma segunda abertura só avisa que ele já está em execução.
 - Não contorne essa proteção nem abra duas instâncias sobre o mesmo armazenamento.
 
 ## Testes
 
-- Comportamento novo em `DeskGeometry`, nos stores ou em regras do Core exige teste em `DearNotes.Tests`.
 - Testes de IO usam `TemporaryDirectory` e nunca tocam em `%LocalAppData%`.
