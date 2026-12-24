@@ -68,6 +68,8 @@ DearNotes/
     DeskFanAnimator.cs      # Leque em telhas, deslize da carta escolhida e recolhimento
     DeskKeyboardNavigator.cs # Foco, atalhos e navegação por teclado do Desk
     NoteEditorWindow.xaml(.cs) # Editor do Desk com entrada animada e seletor de cor
+    Controls/
+      ChecklistOverlay.cs    # Caixas, véu e tachado dos itens da checklist sobre o texto
     Converters/
       RelativeTimeConverter.cs # Data de atualização como texto relativo
       ShortDateConverter.cs  # Data local no formato curto do rodapé

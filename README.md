@@ -290,6 +290,7 @@ A janela principal combina o `WindowChrome` declarado no XAML, responsável por 
 - [ ] Exportar as notas e criar um backup protegido por senha que possa ser restaurado em outro computador, já que a chave atual (DPAPI) só abre no mesmo usuário do Windows.
 - [ ] Preparar a distribuição pública pela landing page: publicação `self-contained`, instalador com atualização e executável assinado.
 - [ ] Avaliar a troca do `notes.json` por SQLite quando surgirem histórico de versões, anexos, busca em grande volume ou sincronização, sem perder a criptografia em repouso.
+- [x] Adicionar itens de checklist ao texto das notas.
 - [x] Melhorar o design do modo Janela.
 - [x] Compartilhar as mesmas notas entre os modos **Desk** e Janela.
 - [x] Fixar quantas notas quiser no Desk, com oito visíveis no leque de cada vez e o bloco **+N mais** para as demais.
