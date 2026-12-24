@@ -11,7 +11,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Criação, edição e exclusão de notas com título e conteúdo.
 - Cores atribuídas automaticamente a partir de uma paleta compartilhada (`NotePalette`).
 - Lista com título, prévia do conteúdo, barra de cor, tempo relativo e destaque da nota selecionada.
-- Busca por título ou conteúdo, sem diferenciar maiúsculas e minúsculas.
+- Busca por título ou conteúdo, sem diferenciar maiúsculas e minúsculas, que acompanha a edição: notas alteradas em outra janela entram e saem do resultado na hora, e a nota em edição só é reavaliada quando outra é selecionada.
 - Chips **Todas** e **No Desk** para filtrar a lista pelas notas fixadas, com contagem das notas visíveis.
 - Exclusão pelo botão do editor ou pela tecla **Delete**, sempre com confirmação.
 - Painel do editor com cartão na cor da nota, metadados de criação e atualização e ações de fixar no Desk e excluir.
@@ -100,7 +100,7 @@ Para corrigir a formatação automaticamente, execute o mesmo comando sem `--ver
 
 1. Clique em **+ Nova nota** para criar uma anotação.
 2. Edite o título e o conteúdo no painel à direita. As alterações são salvas automaticamente.
-3. Use **Buscar notas** para localizar uma palavra no título ou no conteúdo. Limpe o campo para mostrar todas as notas novamente.
+3. Use **Buscar notas** para localizar uma palavra no título ou no conteúdo. Se a nota aberta não corresponder à busca, a primeira nota encontrada é selecionada. Enquanto você edita uma nota, ela não sai da lista, mesmo que o texto deixe de corresponder; ao selecionar outra nota ou mudar a busca, ela é reavaliada. Limpe o campo para mostrar todas as notas novamente.
 4. Use os chips **Todas** e **No Desk** para alternar entre a lista completa e apenas as notas fixadas. A contagem ao lado do título mostra quantas notas estão visíveis.
 5. Para mudar a cor da nota, clique numa das amostras de cor no rodapé do editor; a cor atual fica destacada e a mudança é salva automaticamente.
 6. Para criar uma lista de tarefas, digite `[] ` no início de uma linha ou use **Ctrl+Shift+C** nas linhas selecionadas. Marque os itens com um clique na caixa ou com **Ctrl+Enter**; Enter num item vazio encerra a lista.
@@ -267,7 +267,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/ChecklistPaletteTests.cs` | Cores da caixa de seleção: par de referência do design, ordem de escurecimento e cores inválidas. |
 | `DearNotes.Tests/ColorShadingTests.cs` | Escurecimento das cores: par de referência do design, cinza, limites e cores inválidas. |
 | `DearNotes.Tests/ThemeFontsTests.cs` | Fontes do tema carregadas dos arquivos embutidos, sem cair na alternativa do sistema: Inter com pesos reais, Excalifont e as manuscritas alternativas. |
-| `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca, filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos, estado do leque e rolagem das notas fixadas além das oito visíveis. |
+| `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca (inclusive durante a edição), filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos, estado do leque e rolagem das notas fixadas além das oito visíveis. |
 | `DearNotes.Tests/DeskNoteWindowTests.cs` | Limites da janela de notas do leque, contagem das notas restantes e avanço por página. |
 | `DearNotes.Tests/FakeNotesRepository.cs` e `RecordingDialogService.cs` | Dublês de `INotesRepository` e `IDialogService` usados nos testes de ViewModel. |
 | `DearNotes/app.manifest` | Configuração de reconhecimento de DPI por monitor (`PerMonitorV2`). |
@@ -286,10 +286,10 @@ A janela principal combina o `WindowChrome` declarado no XAML, responsável por 
 
 ## Próximas etapas
 
-- [ ] Refinar o comportamento da busca durante a edição de notas.
 - [ ] Exportar as notas e criar um backup protegido por senha que possa ser restaurado em outro computador, já que a chave atual (DPAPI) só abre no mesmo usuário do Windows.
 - [ ] Preparar a distribuição pública pela landing page: publicação `self-contained`, instalador com atualização e executável assinado.
 - [ ] Avaliar a troca do `notes.json` por SQLite quando surgirem histórico de versões, anexos, busca em grande volume ou sincronização, sem perder a criptografia em repouso.
+- [x] Refinar o comportamento da busca durante a edição de notas.
 - [x] Adicionar itens de checklist ao texto das notas.
 - [x] Melhorar o design do modo Janela.
 - [x] Compartilhar as mesmas notas entre os modos **Desk** e Janela.
