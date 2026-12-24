@@ -1,3 +1,5 @@
+<img src="docs/logo.png" width="96" alt="Logo do DearNotes">
+
 # DearNotes
 
 Aplicativo de notas para Windows desenvolvido em **C# com WPF**, para organizar lembretes e anotações com edição simples e salvamento automático.
@@ -15,6 +17,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Chips **Todas** e **No Desk** para filtrar a lista pelas notas fixadas, com contagem das notas visíveis.
 - Exclusão pelo botão do editor ou pela tecla **Delete**, sempre com confirmação.
 - Painel do editor com cartão na cor da nota, metadados de criação e atualização e ações de fixar no Desk e excluir.
+- Ícone próprio no executável, nas janelas, na barra de tarefas e na barra de título da janela principal e do editor do Desk.
 - Moldura personalizada com cantos arredondados, barra de título arrastável e botões de minimizar, maximizar e fechar; a janela maximizada respeita a área útil do monitor.
 - Salvamento automático após um segundo sem digitar, em segundo plano: apenas o snapshot mais recente é enfileirado, sem bloquear a interface, com novas tentativas em intervalos crescentes (até 30 s) quando a gravação falha.
 - Persistência local em JSON cifrado com formato versionado, identificador estável e datas de criação e atualização por nota.
@@ -280,6 +283,9 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/ViewModels/RelayCommand.cs` | Implementação de `ICommand` usada pelas ações dos ViewModels. |
 | `DearNotes/ViewModels/RelayCommand{T}.cs` | `ICommand` com parâmetro tipado, usada pelo seletor de cor. |
 | `DearNotes/Themes/Theme.xaml` | Paleta de brushes, tipografia compartilhada pelas janelas (famílias `UiFontFamily`, `TitleFontFamily`, `HandFontFamily` e `IconFontFamily`, pesos, tamanhos e alturas de linha) e o estilo `CircleIconButtonStyle` dos botões circulares. As fontes dos títulos e do texto e os tamanhos do texto são os padrões que `NoteFontThemeService` substitui conforme as Configurações. Carregada em `App.xaml`. |
+| `DearNotes/Assets/app.ico` | Ícone do aplicativo (16, 24, 32, 48, 64 e 256 px), usado no executável e embutido como recurso para as janelas (`AppIcon`, no tema). |
+| `docs/` | Logo do DearNotes para a documentação (`logo.png` e `logo.svg`). |
+| `DearNotes/Views/Converters/LargestIconFrameConverter.cs` | Maior tamanho do ícone para a barra de título, nítido em telas com escala de DPI. |
 | `DearNotes/Fonts/` | Fontes embutidas (Inter, Nunito, DM Sans, Lora, Excalifont, Patrick Hand, Gochi Hand, Kalam e Shantell Sans) e suas licenças, também embutidas. |
 | `DearNotes/Themes/NoteTextEditor.xaml` | Estilo do campo de texto das notas nos dois editores: o modelo do `TextBox` com a camada da checklist e o conversor do conteúdo. |
 | `DearNotes/Themes/NoteColorPicker.xaml` | Estilo do seletor de cor compartilhado pelos dois editores (amostras de 16 px com cantos de 5 px, 6 px de espaço e contorno animado em 120 ms), carregado em `App.xaml`. |
@@ -297,6 +303,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/ChecklistTextTests.cs` | Conversão entre markdown e editor, alternância de linhas, marcação, Enter, Backspace, Delete, `[] ` digitado, posição do cursor e deslocamento da seleção. |
 | `DearNotes.Tests/ChecklistPaletteTests.cs` | Cores da caixa de seleção: par de referência do design, ordem de escurecimento e cores inválidas. |
 | `DearNotes.Tests/ColorShadingTests.cs` | Escurecimento das cores: par de referência do design, cinza, limites e cores inválidas. |
+| `DearNotes.Tests/AppIconTests.cs` | Ícone embutido como recurso, com todos os tamanhos, carregado pelo tema e com o maior tamanho escolhido para a barra de título. |
 | `DearNotes.Tests/ThemeFontsTests.cs` | Fontes do tema carregadas dos arquivos embutidos, sem cair na alternativa do sistema: Inter com pesos reais, a fonte padrão dos títulos e a do texto, cada opção das Configurações no peso real, sem negrito sintetizado, e a licença OFL embutida de cada família. |
 | `DearNotes.Tests/NoteFontsTests.cs` e `NoteFontThemeServiceTests.cs` | Lista de fontes (padrões, pesos, escalas e nomes desconhecidos) e aplicação das fontes e dos tamanhos com escala aos recursos do tema. |
 | `DearNotes.Tests/SettingsStoreTests.cs` e `SettingsViewModelTests.cs` | Ida e volta de `settings.json`, arquivo ausente, JSON inválido, fonte desconhecida, falha de gravação e as mudanças das Configurações aplicadas e gravadas na hora. |
