@@ -1,6 +1,6 @@
 # AGENTS.md
 
-O **DearNotes** é um aplicativo de notas para Windows feito em **C# com WPF (.NET 10)**. Ele permite criar, editar, buscar e excluir notas com salvamento automático, além de fixar notas em um painel lateral chamado **Desk** (o leque mostra oito de cada vez), que pode ser arrastado entre monitores. As notas são compartilhadas entre as janelas em memória e persistidas localmente em um JSON cifrado em `%LocalAppData%\DearNotes`, com a chave protegida pelo DPAPI. O projeto segue uma organização MVVM (Models, ViewModels, Views e Services), sem dependências externas, e é mantido como projeto de aprendizado e portfólio.
+O **DearNotes** é um aplicativo de notas para Windows feito em **C# com WPF (.NET 10)**. Ele permite criar, editar, buscar e excluir notas com salvamento automático, além de fixar notas em um painel lateral chamado **Desk** (o leque mostra oito de cada vez), que pode ser arrastado entre monitores. As notas são compartilhadas entre as janelas em memória e persistidas localmente em um JSON cifrado em `%LocalAppData%\DearNotes`, com a chave protegida pelo DPAPI. Uma janela de Configurações permite manter o Desk por cima dos outros aplicativos e escolher as fontes dos títulos e do texto das notas. O projeto segue uma organização MVVM (Models, ViewModels, Views e Services), sem dependências externas, e é mantido como projeto de aprendizado e portfólio.
 
 ## Antes de cada tarefa
 
@@ -42,22 +42,27 @@ Directory.Build.props       # Analisadores no nível mais recente e avisos como 
 .opencode/
   skills/                   # Skills locais do OpenCode (instruções para agentes)
 DearNotes/
-  App.xaml, App.xaml.cs     # Composition root: criptografia, repositório, VMs e janelas
+  App.xaml, App.xaml.cs     # Composition root: criptografia, repositório, configurações, VMs e janelas
   app.manifest              # asInvoker + reconhecimento de DPI por monitor (PerMonitorV2)
   AssemblyInfo.cs
   ViewModels/
     MainViewModel.cs        # Seleção, busca, filtro do Desk e ações da janela principal
     DeskViewModel.cs        # Notas fixadas, rolagem do leque, criação e estado do Desk
+    SettingsViewModel.cs    # Configurações: Desk por cima e fontes, aplicadas e gravadas na hora
     RelayCommand.cs         # ICommand usada pelas ações dos ViewModels
     RelayCommand{T}.cs      # ICommand com parâmetro tipado (seletor de cor)
   Fonts/                    # Fontes embutidas como Resource, cada uma com <Família>-OFL.txt
     Inter-*.ttf             # Interface: Regular, Medium, SemiBold, Bold e Italic (estáticas)
-    Excalifont-Regular.ttf  # Texto das notas (fonte manuscrita do Excalidraw)
-    PatrickHand-Regular.ttf # Alternativa manuscrita para testes de troca
-    GochiHand-Regular.ttf   # Alternativa manuscrita para testes de troca
-    Kalam-Regular.ttf       # Alternativa manuscrita para testes de troca
+    Excalifont-Regular.ttf  # Texto das notas por padrão e opção de título (fonte do Excalidraw)
+    PatrickHand-Regular.ttf # Opção manuscrita do texto
+    GochiHand-Regular.ttf   # Opção manuscrita do texto (escala 0,95)
+    Kalam-Regular.ttf       # Opção manuscrita do texto (escala 0,95)
+    ShantellSans-Regular.ttf # Opção manuscrita do texto
+    Nunito-SemiBold.ttf     # Opção de título (só SemiBold)
+    DMSans-SemiBold.ttf     # Opção de título (só SemiBold)
+    Lora-SemiBold.ttf       # Opção de título (só SemiBold)
   Themes/
-    Theme.xaml              # Paleta de brushes e tokens de tipografia, carregada em App.xaml
+    Theme.xaml              # Paleta, tokens de tipografia e CircleIconButtonStyle, carregada em App.xaml
     NoteColorPicker.xaml    # Estilo do seletor de cor dos dois editores
     NoteTextEditor.xaml     # Campo de texto das notas com a camada da checklist
   Views/
@@ -68,6 +73,7 @@ DearNotes/
     DeskFanAnimator.cs      # Leque em telhas, deslize da carta escolhida e recolhimento
     DeskKeyboardNavigator.cs # Foco, atalhos e navegação por teclado do Desk
     NoteEditorWindow.xaml(.cs) # Editor do Desk com entrada animada e seletor de cor
+    SettingsWindow.xaml(.cs) # Configurações (modal): Desk por cima e fontes
     Controls/
       ChecklistOverlay.cs    # Caixas, véu e tachado dos itens da checklist sobre o texto
     Converters/
@@ -80,6 +86,8 @@ DearNotes/
       ColorMatchConverter.cs # Destaque da cor atual no seletor
       SwatchOutlineConverter.cs # Contorno da amostra: a própria cor, mais escura
       ChecklistTextConverter.cs # Conteúdo da nota entre markdown e marcadores do editor
+      FontOptionFamilyConverter.cs # Família de uma opção de fonte (seletor das Configurações)
+      FontOptionWeightConverter.cs # Peso de uma opção de fonte (seletor das Configurações)
     Behaviors/
       ChecklistEditor.cs     # Atalhos e edição da checklist no campo de texto
       OverflowFade.cs        # Esmaecimento da base do texto que passa da área visível
@@ -93,6 +101,8 @@ DearNotes/
     WindowFrameService.cs   # Cantos arredondados (DWM) e maximização na área útil
     StorageMigration.cs     # Cópia única dos dados da instalação anterior
     AppLogger.cs            # Registro de falhas inesperadas em arquivo
+    NoteFontResources.cs    # Opção de NoteFonts em FontFamily/FontWeight do WPF
+    NoteFontThemeService.cs # Troca fontes e tamanhos do texto em Application.Resources
 DearNotes.Core/
   Models/
     Note.cs                 # Dados da nota, fixação no Desk e notificações
@@ -106,6 +116,9 @@ DearNotes.Core/
     NoteDocument.cs         # Representação persistida de uma nota
     NotesDocument.cs        # Documento versionado de notes.json
     DeskPosition.cs         # Monitor, lado e posição vertical do Desk
+    AppSettings.cs          # Preferências de settings.json, compartilhadas por referência
+    NoteFontOption.cs       # Fonte selecionável: nome, família, peso e escala do texto
+    NoteFonts.cs            # Lista única das fontes de título e de texto e seus padrões
   Services/
     AppPaths.cs             # Caminhos de armazenamento e de log
     NoteStorage.cs          # Leitura, validação, cifragem e gravação de notes.json
@@ -117,6 +130,8 @@ DearNotes.Core/
     ProtectedNotesFile.cs   # Envelope JSON que envolve o documento cifrado
     DeskPositionStore.cs    # Leitura e gravação de desk_position.json
     IDeskPositionStore.cs   # Contrato de persistência da posição do Desk
+    SettingsStore.cs        # Leitura, validação e gravação de settings.json
+    ISettingsStore.cs       # Contrato de persistência das configurações
     DeskGeometry.cs         # Cálculos puros de encaixe, lado e posicionamento
     DeskNoteWindow.cs       # Janela de oito notas do leque, rolagem e notas restantes
     NotesAutoSaver.cs       # Fila de gravação em segundo plano com snapshots
@@ -128,17 +143,22 @@ DearNotes.Tests/
   NoteStorageTests.cs       # Testes de notes.json, criptografia e backups
   AesGcmNoteEncryptionTests.cs # Testes de AES-GCM, adulteração e chave errada
   DeskPositionStoreTests.cs # Testes de desk_position.json
+  SettingsStoreTests.cs     # Testes de settings.json: ida e volta, ausente, inválido e fonte desconhecida
+  SettingsViewModelTests.cs # Mudanças das Configurações aplicadas e gravadas
+  NoteFontsTests.cs         # Lista de fontes, pesos, escalas e padrões
+  NoteFontThemeServiceTests.cs # Fontes e tamanhos com escala aplicados aos recursos
   NotesAutoSaverTests.cs    # Testes da fila de autosave
   NoteTests.cs              # Identidade, metadados e cópia para o autosave
   NotePaletteTests.cs       # Paleta de cores das notas
   ColorShadingTests.cs      # Escurecimento de cores do contorno do seletor
   ChecklistTextTests.cs     # Regras de texto e atalhos da checklist
   ChecklistPaletteTests.cs  # Cores da caixa de seleção da checklist
-  ThemeFontsTests.cs        # Fontes do tema resolvidas a partir dos arquivos embutidos
+  ThemeFontsTests.cs        # Fontes do tema e das Configurações embutidas, no peso real e com licença
   MainViewModelTests.cs     # Busca, filtros, fixação, exclusão, fechamento e avisos
   DeskViewModelTests.cs     # Notas fixadas, criação, abertura, rolagem e estado do leque
   FakeNotesRepository.cs    # Repositório falso para os testes de ViewModel
   RecordingDialogService.cs # Diálogos falsos para os testes de ViewModel
+  RecordingSettingsStore.cs # Store de configurações falso que registra as gravações
 ```
 
 Dados persistidos (nunca versione esses arquivos nem os trate como código):
@@ -146,6 +166,7 @@ Dados persistidos (nunca versione esses arquivos nem os trate como código):
 - `%LocalAppData%\DearNotes\notes.json` — envelope JSON com o documento de notas cifrado (AES-GCM), identificadores, datas e estado de fixação no Desk.
 - `%LocalAppData%\DearNotes\notes.key` — chave de 256 bits protegida pelo DPAPI no escopo do usuário atual. Sem ela, `notes.json` não pode ser recuperado.
 - `%LocalAppData%\DearNotes\desk_position.json` — monitor, lado e posição do Desk.
+- `%LocalAppData%\DearNotes\settings.json` — Configurações em texto puro (`DeskAlwaysOnTop`, `TitleFont`, `BodyFont`), sem dados das notas.
 - `%LocalAppData%\DearNotes\notes-invalid-<id>.json` — cópia preservada quando o arquivo principal é inválido, mantendo no máximo as **5** mais recentes.
 - `%LocalAppData%\SideNotes\...` — instalação anterior; origem da migração automática, mantida como cópia de segurança.
 
@@ -156,7 +177,10 @@ Limites conhecidos: o leque do Desk mostra no máximo **8 notas** de cada vez (n
 - **MVVM:** Models guardam dados; ViewModels guardam estado e ações; Views contêm apenas layout, bindings e comportamento visual; Services concentram IO, Win32 e regras de infraestrutura.
 - **Ações e avisos:** botões disparam `ICommand` expostos pelo ViewModel, não `Click` no code-behind. Mensagens e confirmações ao usuário passam por `IDialogService`; ViewModels e Views não chamam `MessageBox` diretamente. Exclusões pedem confirmação no ViewModel, inclusive quando disparadas por atalho.
 - **Tema:** cores e brushes compartilhados ficam em `Themes/Theme.xaml` e são referenciados por `StaticResource`. A cor individual da nota continua vindo dos dados (`Note.Color`).
-- **Tipografia:** famílias, pesos, tamanhos e alturas de linha são tokens em `Themes/Theme.xaml` (`*FontFamily`, `*FontWeight`, `*FontSize`, `*LineHeight`); as Views só os referenciam por `StaticResource` e não escrevem nomes de fonte nem tamanhos literais. `UiFontFamily` (Inter embutida, com Segoe UI Variable e Segoe UI como alternativas) é aplicada na raiz de cada janela e vale para títulos, botões, abas, busca e rótulos. `HandFontFamily` (Excalifont, a fonte manuscrita do Excalidraw) vale apenas para o conteúdo das notas: os campos de texto dos editores, o marcador "Comece a escrever…" sobre eles, a prévia da lista e o texto das cartas do Desk, sempre com `HandFontWeight` e `HandFontStyle` (regular, sem itálico) e, fora a prévia cinza da lista, com `HandTextBrush` (`#3A3A3A`), porque as fontes manuscritas não têm outras variações. Trocar a fonte manuscrita é mudar só a linha de `HandFontFamily`. As fontes ficam em `Fonts/`, incluídas por `<Resource Include="Fonts\*.ttf" />`, e são referenciadas por caminho relativo à pasta `Themes/` (`../Fonts/#Família`), já que o URI `pack://application:,,,` contém vírgulas e quebraria a lista de alternativas. Use arquivos estáticos, não fontes variáveis, que o WPF não interpreta por eixo. `ThemeFontsTests` confere que cada família resolve para o arquivo embutido, pois o WPF cai em silêncio na alternativa quando a fonte não carrega. As janelas usam `TextOptions.TextFormattingMode="Ideal"` e `TextRenderingMode="Grayscale"`, para suavização em tons de cinza. O WPF não tem espaçamento entre letras; não o simule com transformações. A SF Pro não pode ser embutida, pois sua licença restringe o uso a plataformas da Apple; novas fontes precisam de licença que permita redistribuição, com o arquivo de licença ao lado. O espaço das linhas vazias não pode ser reduzido sozinho: o `TextBox` usa uma altura única para todas as linhas, e mudar isso exigiria trocar os editores por `RichTextBox`, o que foi descartado por enquanto.
+- **Tipografia:** famílias, pesos, tamanhos e alturas de linha são tokens em `Themes/Theme.xaml` (`*FontFamily`, `*FontWeight`, `*FontSize`, `*LineHeight`); as Views só os referenciam por `StaticResource` e não escrevem nomes de fonte nem tamanhos literais; a exceção são os tokens que mudam com as Configurações (`TitleFontFamily`, `TitleFontWeight`, `HandFontFamily`, `NoteBodyFontSize`, `NoteBodyLineHeight`, `DeskNoteBodyFontSize`, `DeskNoteBodyLineHeight` e `NotePreviewFontSize`), sempre referenciados por `DynamicResource`. `UiFontFamily` (Inter embutida, com Segoe UI Variable e Segoe UI como alternativas) é aplicada na raiz de cada janela e vale para a barra da janela, botões, abas, busca, rótulos e estados vazios, que usam `UiTitleFontWeight`; ela não muda com as Configurações. `TitleFontFamily` com `TitleFontWeight` vale só para os títulos das notas: a lista lateral, o campo e o marcador "Título" do editor principal, as cartas do leque e o editor do Desk ("Sem título", em itálico, continua na `UiFontFamily`, a única com itálico embutido). `HandFontFamily` vale apenas para o conteúdo das notas: os campos de texto dos editores, o marcador "Comece a escrever…" sobre eles, a prévia da lista e o texto das cartas do Desk, sempre com `HandFontWeight` e `HandFontStyle` (regular, sem itálico) e, fora a prévia cinza da lista, com `HandTextBrush` (`#3A3A3A`), porque as fontes manuscritas não têm outras variações. As fontes selecionáveis ficam numa lista só, `NoteFonts` (no Core: nome mostrado, família, peso e escala dos tamanhos do texto), usada pelos seletores, pela validação de `settings.json` e por `NoteFontThemeService`; para oferecer uma fonte nova, acrescente-a ali e embuta o arquivo, sem duplicar a lista em Views ou ViewModels. As manuscritas usam peso Normal (negrito seria sintetizado) e as demais fontes de título, SemiBold. `NoteFontThemeService` lê de `Theme.xaml` os tamanhos do texto uma única vez, como base, e grava em `Application.Resources` a família, o peso e os tamanhos multiplicados pela escala da fonte (tamanhos e alturas de linha, para manter a proporção de 1,55). Os ícones usam `IconFontFamily` (Segoe Fluent Icons, com Segoe MDL2 Assets como alternativa) ou `Path` vetorial, nunca imagens. As fontes ficam em `Fonts/`, incluídas por `<Resource Include="Fonts\*.ttf" />` (as licenças também, por `Fonts\*-OFL.txt`), e são referenciadas por caminho relativo à pasta `Themes/` (`../Fonts/#Família`), já que o URI `pack://application:,,,` contém vírgulas e quebraria a lista de alternativas. Use arquivos estáticos, não fontes variáveis, que o WPF não interpreta por eixo, e só nos pesos usados; quando a fonte só é publicada como variável (Nunito, Shantell Sans), use a instância estática do Google Fonts e confira se a família resolvida tem o nome esperado. `ThemeFontsTests` confere que cada família do tema e de `NoteFonts` resolve para o arquivo embutido, no peso real e sem simulação, e que a licença OFL de cada uma está embutida, pois o WPF cai em silêncio na alternativa quando a fonte não carrega. As janelas usam `TextOptions.TextFormattingMode="Ideal"` e `TextRenderingMode="Grayscale"`, para suavização em tons de cinza. O WPF não tem espaçamento entre letras; não o simule com transformações. A SF Pro não pode ser embutida, pois sua licença restringe o uso a plataformas da Apple; novas fontes precisam de licença que permita redistribuição, com o arquivo de licença ao lado. O espaço das linhas vazias não pode ser reduzido sozinho: o `TextBox` usa uma altura única para todas as linhas, e mudar isso exigiria trocar os editores por `RichTextBox`, o que foi descartado por enquanto.
+- **Configurações:** `AppSettings` (Core) é uma única instância compartilhada por referência, como `Note`: o `SettingsViewModel` a altera e chama `ISettingsStore.Save` a cada mudança (sem botão de salvar), o `DeskViewModel` expõe `IsAlwaysOnTop` e o `NoteFontThemeService` aplica as fontes, ambos por `PropertyChanged`. Não crie cópias das configurações nem leia `settings.json` fora de `SettingsStore`. O arquivo fica em `AppPaths.SettingsFilePath`, em texto puro (não contém dados das notas), e é gravado por um `.tmp` trocado pelo principal. Arquivo ausente, JSON inválido ou fonte fora de `NoteFonts` resultam nos padrões (`DeskAlwaysOnTop = false`, `TitleFont = "Inter"`, `BodyFont = "Excalifont"`; só o campo inválido volta ao padrão) e são registrados pelo log recebido no construtor (`AppLogger.LogWarning` no aplicativo), sem exceção; falhas de gravação também. O composition root lê as configurações e aplica as fontes antes de criar a primeira janela. A janela de Configurações (`Views/SettingsWindow`) é modal, aberta pela `MainWindow` com `Owner` definido quando o `MainViewModel` dispara `SettingsRequested` (a partir de `OpenSettingsCommand`), no mesmo padrão de `NoteCreated`; arraste, **✕** e **Escape** são comportamento visual da View. Os seletores usam `SelectedItem` em duas vias, e o ViewModel ignora `null` e opções fora da lista certa.
+- **Desk por cima dos outros aplicativos:** `DeskWindow` e `NoteEditorWindow` ligam `Topmost` a `DeskViewModel.IsAlwaysOnTop`, que segue `AppSettings.DeskAlwaysOnTop`; não defina `Topmost` no code-behind. As chamadas de `SetWindowPos` de `DeskScreenService` usam `SwpNoZOrder` e devem continuar assim, para não desfazer o `Topmost`.
+- **Botões circulares:** `CircleIconButtonStyle` (`Themes/Theme.xaml`) é o botão de 32 px só com ícone, com o mesmo fundo, hover e pressionado do botão em pílula e um anel de foco do teclado; o ícone vem como conteúdo (`Path` vetorial ou glifo de `IconFontFamily`) e herda o `Foreground`. O topo da lista usa **+** (`CreateNoteCommand`) e a engrenagem (`OpenSettingsCommand`), a 8 px um do outro.
 - **Checklist:** o editor continua sendo um `TextBox`. `Note.Content` guarda os itens em markdown (`- [ ] `/`- [x] `); `ChecklistTextConverter`, na ligação do texto, troca esse prefixo pelo marcador invisível de dois caracteres do editor (EM SPACE ou EM QUAD, que têm a mesma largura e guardam o estado, mais THIN SPACE) e o converte de volta ao gravar. As regras de texto (conversão, alternância, Enter, Backspace, Delete, `[] ` digitado e cursor fora do marcador) ficam em `ChecklistText`, no Core, com testes, e devolvem `TextEdit`s; `Views/Behaviors/ChecklistEditor` só liga teclas e colagem a elas e aplica as alterações entre `BeginChange`/`EndChange`, para um único desfazer. `Views/Controls/ChecklistOverlay`, dentro do modelo do `TextBox` (`NoteContentTextBoxStyle`, em `Themes/NoteTextEditor.xaml`), desenha a caixa sobre o marcador e, nos itens marcados, um véu na cor da nota a 55% e a linha do tachado, com transição de 150 ms quando o estado de um único item muda. As posições vêm de `GetRectFromCharacterIndex`, caractere a caractere: `GetCharacterIndexFromLineIndex` e `GetLastVisibleLineIndex` dão índices errados com altura de linha fixa. As cores da caixa vêm de `ChecklistPalette`. Não troque o `TextBox` por `RichTextBox` para isso, não grave os marcadores no arquivo e não altere linhas que não são itens.
 - **Esmaecimento do texto:** `Views/Behaviors/OverflowFade` aplica um `OpacityMask` na base do campo de texto do editor do Desk somente enquanto há texto escondido abaixo da área visível (pelo `ScrollChanged`), com a altura do token `NoteOverflowFadeHeight`. Seletor de cor e rodapé ficam fora da máscara. É comportamento visual da View e não muda o texto da nota.
 - **Rótulo da aba do leque:** `DeskLayoutService.PositionNoteCards` define em cada carta o comprimento visível da aba (`DeskGeometry.ComputeTabLabelLength`: o passo do leque, ou a altura inteira na última carta, menos `TabLabelEndPadding` em cada ponta), herdado pelo rótulo. `Views/Behaviors/TabLabelFit` mede o texto com `FormattedText`, escolhe o tamanho por `DeskGeometry.ComputeTabLabelFontSize` (de `TabLabelFontSize` a `TabLabelMinFontSize`, em passos de `TabLabelFontSizeStep`) e, se nem o mínimo cabe, corta o texto com esmaecimento no fim. Não use largura fixa no rótulo nem duplique esse cálculo; o espaçamento entre letras pedido no design não existe no WPF.
@@ -182,7 +206,7 @@ Limites conhecidos: o leque do Desk mostra no máximo **8 notas** de cada vez (n
 - **Formatação na View:** conversores de apresentação (tempo relativo, data curta, prévia de uma linha, rótulo da aba do Desk e estado dos chips) ficam em `Views/Converters`, sem regra de negócio e sem acessar arquivos. Textos gerados para a interface seguem o português.
 - **DPI por monitor:** use `DeskScreen.Dpi`, consultado via `GetDpiForMonitor`, nos cálculos de posicionamento. Não dependa da DPI atual da janela antes de ela estar no monitor de destino; atualize a geometria em `OnDpiChanged` e em mudanças de monitor.
 - **Testes:** comportamento novo em `DeskGeometry`, nos stores ou em regras do Core exige teste em `DearNotes.Tests`. Testes de IO usam `TemporaryDirectory` e nunca tocam em `%LocalAppData%`. Casos de monitores estreitos, margens maiores que a área útil e limites de DPI devem ser cobertos pela geometria pura.
-- **Falhas explícitas:** erros de leitura/gravação de notas devem ser informados ao usuário e preservar os dados em memória; falhas de posição do Desk usam o padrão e são registradas em log de depuração. Nunca ignore uma falha de IO silenciosamente. Falhas de criptografia ou de integridade na abertura (chave ausente, chave incorreta ou envelope adulterado) devem encerrar o aplicativo **sem sobrescrever** `notes.json`. Falhas de gravação, inclusive de criptografia, geram um único aviso e novas tentativas com atraso crescente, sem substituir o arquivo válido; ao fechar, aguarde a fila terminar e ofereça a opção de fechar mesmo assim se a gravação falhar.
+- **Falhas explícitas:** erros de leitura/gravação de notas devem ser informados ao usuário e preservar os dados em memória; falhas de posição do Desk usam o padrão e são registradas em log de depuração; falhas de `settings.json` usam os padrões e são registradas em `app.log`, sem aviso ao usuário. Nunca ignore uma falha de IO silenciosamente. Falhas de criptografia ou de integridade na abertura (chave ausente, chave incorreta ou envelope adulterado) devem encerrar o aplicativo **sem sobrescrever** `notes.json`. Falhas de gravação, inclusive de criptografia, geram um único aviso e novas tentativas com atraso crescente, sem substituir o arquivo válido; ao fechar, aguarde a fila terminar e ofereça a opção de fechar mesmo assim se a gravação falhar.
 - **Log sem dados sensíveis:** falhas inesperadas são registradas em `%LocalAppData%\DearNotes\logs\app.log`; nunca registre título ou conteúdo de notas no log.
 - **Instância única:** o aplicativo usa um `Mutex` nomeado. Não contorne essa proteção nem abra duas instâncias sobre o mesmo armazenamento.
 - **Evolução:** novas dependências externas exigem justificativa no README; hoje a única dependência externa é o xUnit, restrito ao projeto de testes. As fontes em `DearNotes/Fonts` são recursos embutidos sob a SIL Open Font License, não pacotes. DPAPI e AES-GCM são APIs do próprio .NET para Windows e não contam como dependências externas. Prefira extrair interfaces quando o código precisar ser testado, sem criar camadas cerimoniais.

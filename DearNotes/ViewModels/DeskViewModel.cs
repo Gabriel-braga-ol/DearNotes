@@ -17,6 +17,8 @@ namespace DearNotes.ViewModels
 
         private readonly IDialogService dialogService;
 
+        private readonly AppSettings settings;
+
         // Os filtros das janelas do leque e do baralho consultam estes
         // conjuntos de referências; as notas continuam vindo do repositório.
         private HashSet<Note> visibleNotes = new();
@@ -51,6 +53,11 @@ namespace DearNotes.ViewModels
         public bool IsExpanded => isExpanded;
         public bool IsOnRight => isOnRight;
 
+        /// <summary>
+        /// Mantém o Desk e o editor aberto por ele acima das outras janelas.
+        /// </summary>
+        public bool IsAlwaysOnTop => settings.DeskAlwaysOnTop;
+
         public int FirstVisibleDeskNoteIndex => firstVisibleIndex;
 
         /// <summary>
@@ -79,10 +86,12 @@ namespace DearNotes.ViewModels
 
         public DeskViewModel(
             INotesRepository repository,
-            IDialogService dialogService)
+            IDialogService dialogService,
+            AppSettings settings)
         {
             this.repository = repository;
             this.dialogService = dialogService;
+            this.settings = settings;
 
             UpdateWindowSets();
 
@@ -108,6 +117,7 @@ namespace DearNotes.ViewModels
 
             repository.NoteChanged += OnNoteChanged;
             Notes.CollectionChanged += OnNotesCollectionChanged;
+            settings.PropertyChanged += OnSettingsChanged;
         }
 
         public void OpenNote(Note note)
@@ -342,6 +352,14 @@ namespace DearNotes.ViewModels
             }
         }
 
+        private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(AppSettings.DeskAlwaysOnTop))
+            {
+                Notify(nameof(IsAlwaysOnTop));
+            }
+        }
+
         private void Notify(string propertyName)
         {
             PropertyChanged?.Invoke(
@@ -353,6 +371,7 @@ namespace DearNotes.ViewModels
         {
             repository.NoteChanged -= OnNoteChanged;
             Notes.CollectionChanged -= OnNotesCollectionChanged;
+            settings.PropertyChanged -= OnSettingsChanged;
         }
     }
 }

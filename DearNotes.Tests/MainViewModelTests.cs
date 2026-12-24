@@ -207,6 +207,21 @@ namespace DearNotes.Tests
         }
 
         [Fact]
+        public void OpenSettingsCommand_RaisesSettingsRequested()
+        {
+            using var viewModel = new MainViewModel(
+                new FakeNotesRepository(),
+                new RecordingDialogService());
+
+            int requests = 0;
+            viewModel.SettingsRequested += () => requests++;
+
+            viewModel.OpenSettingsCommand.Execute(null);
+
+            Assert.Equal(1, requests);
+        }
+
+        [Fact]
         public void SearchText_WhenSelectedNoteDoesNotMatch_SelectsFirstMatch()
         {
             var repository = new FakeNotesRepository();

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using DearNotes.Models;
 using DearNotes.Services;
 using DearNotes.ViewModels;
 using DearNotes.Views;
@@ -17,6 +18,8 @@ namespace DearNotes
             @"Local\DearNotes.SingleInstance";
 
         private NotesRepository? notesRepository;
+
+        private NoteFontThemeService? noteFontThemeService;
 
         private Mutex? singleInstanceMutex;
 
@@ -51,6 +54,16 @@ namespace DearNotes
                 return;
             }
 
+            var settingsStore = new SettingsStore(
+                AppPaths.SettingsFilePath,
+                AppLogger.LogWarning);
+
+            AppSettings settings = settingsStore.Load();
+
+            // As fontes escolhidas valem antes de a primeira janela ser criada.
+            noteFontThemeService = new NoteFontThemeService(Resources, settings);
+            noteFontThemeService.ApplyAll();
+
             MainViewModel viewModel;
             DeskViewModel deskViewModel;
 
@@ -73,7 +86,8 @@ namespace DearNotes
                 viewModel = new MainViewModel(notesRepository, dialogService);
                 deskViewModel = new DeskViewModel(
                     notesRepository,
-                    dialogService);
+                    dialogService,
+                    settings);
             }
             catch (Exception ex) when (
                 ex is IOException ||
@@ -94,8 +108,11 @@ namespace DearNotes
 
             var windowFrameService = new WindowFrameService();
 
+            var settingsViewModel = new SettingsViewModel(settings, settingsStore);
+
             MainWindow window = new MainWindow(
                 viewModel,
+                settingsViewModel,
                 windowFrameService);
 
             window.Show();
@@ -246,6 +263,9 @@ namespace DearNotes
         {
             notesRepository?.Dispose();
             notesRepository = null;
+
+            noteFontThemeService?.Dispose();
+            noteFontThemeService = null;
 
             if (singleInstanceMutex is not null)
             {

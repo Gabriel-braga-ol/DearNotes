@@ -339,13 +339,51 @@ namespace DearNotes.Tests
             return viewModel.VisibleDeskNotes.Cast<Note>().ToList();
         }
 
+        [Fact]
+        public void IsAlwaysOnTop_FollowsSettingsAndNotifies()
+        {
+            var settings = new AppSettings();
+            using DeskViewModel viewModel = CreateViewModel(
+                new FakeNotesRepository(),
+                settings: settings);
+
+            var changes = new List<string?>();
+            viewModel.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+            Assert.False(viewModel.IsAlwaysOnTop);
+
+            settings.DeskAlwaysOnTop = true;
+
+            Assert.True(viewModel.IsAlwaysOnTop);
+            Assert.Contains(nameof(DeskViewModel.IsAlwaysOnTop), changes);
+        }
+
+        [Fact]
+        public void Dispose_StopsFollowingSettings()
+        {
+            var settings = new AppSettings();
+            DeskViewModel viewModel = CreateViewModel(
+                new FakeNotesRepository(),
+                settings: settings);
+
+            var changes = new List<string?>();
+            viewModel.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+            viewModel.Dispose();
+            settings.DeskAlwaysOnTop = true;
+
+            Assert.Empty(changes);
+        }
+
         private static DeskViewModel CreateViewModel(
             FakeNotesRepository repository,
-            RecordingDialogService? dialogs = null)
+            RecordingDialogService? dialogs = null,
+            AppSettings? settings = null)
         {
             return new DeskViewModel(
                 repository,
-                dialogs ?? new RecordingDialogService());
+                dialogs ?? new RecordingDialogService(),
+                settings ?? new AppSettings());
         }
 
         private static Note CreateNote(string title, bool isPinned)

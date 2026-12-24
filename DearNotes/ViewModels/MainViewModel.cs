@@ -45,6 +45,8 @@ namespace DearNotes.ViewModels
 
         public ICommand CreateNoteCommand { get; }
 
+        public ICommand OpenSettingsCommand { get; }
+
         public ICommand ToggleDeskPinCommand => toggleDeskPinCommand;
 
         public ICommand DeleteNoteCommand => deleteNoteCommand;
@@ -57,6 +59,9 @@ namespace DearNotes.ViewModels
 
         // A View usa este evento para rolar até a nota e devolver o foco ao título.
         public event Action<Note>? NoteCreated;
+
+        // A View abre a janela de Configurações; o ViewModel não conhece janelas.
+        public event Action? SettingsRequested;
 
         public MainViewModel(
             INotesRepository repository,
@@ -71,6 +76,7 @@ namespace DearNotes.ViewModels
             };
 
             CreateNoteCommand = new RelayCommand(CreateNote);
+            OpenSettingsCommand = new RelayCommand(RequestSettings);
             toggleDeskPinCommand = new RelayCommand(
                 ToggleDeskPin,
                 () => SelectedNote is not null);
@@ -205,6 +211,11 @@ namespace DearNotes.ViewModels
             repository.SavePendingChanges();
 
             NoteCreated?.Invoke(note);
+        }
+
+        private void RequestSettings()
+        {
+            SettingsRequested?.Invoke();
         }
 
         private void ToggleDeskPin()

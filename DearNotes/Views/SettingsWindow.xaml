@@ -1,0 +1,330 @@
+<Window x:Class="DearNotes.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:DearNotes.Views.Converters"
+        Title="Configurações"
+        Width="640"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        FontFamily="{StaticResource UiFontFamily}"
+TextOptions.TextFormattingMode="Ideal"
+TextOptions.TextRenderingMode="Grayscale"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Window.Resources>
+        <converters:FontOptionFamilyConverter x:Key="FontOptionFamily"/>
+        <converters:FontOptionWeightConverter x:Key="FontOptionWeight"/>
+
+        <Style x:Key="SectionLabelStyle" TargetType="TextBlock">
+            <Setter Property="Margin" Value="2,0,0,8"/>
+            <Setter Property="FontSize" Value="{StaticResource CapsLabelFontSize}"/>
+            <Setter Property="FontWeight" Value="{StaticResource CapsLabelFontWeight}"/>
+            <Setter Property="Foreground" Value="{StaticResource AppTextMutedBrush}"/>
+        </Style>
+
+        <Style x:Key="ColumnLabelStyle" TargetType="TextBlock">
+            <Setter Property="Margin" Value="2,0,0,8"/>
+            <Setter Property="FontSize" Value="{StaticResource SettingsSectionFontSize}"/>
+            <Setter Property="FontWeight" Value="{StaticResource ButtonFontWeight}"/>
+            <Setter Property="Foreground" Value="{StaticResource AppTextSecondaryBrush}"/>
+        </Style>
+
+        <Style x:Key="SettingsCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource EditorSurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource EditorSurfaceBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+
+        <!-- Interruptor: trilho com a bolinha, que vai para a direita e ganha a cor de destaque quando ligado. -->
+        <Style x:Key="SwitchStyle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <ContentPresenter Grid.Column="0"
+                                              Margin="0,0,16,0"
+                                              VerticalAlignment="Center"/>
+
+                            <Grid Grid.Column="1"
+                                  Width="38"
+                                  Height="22"
+                                  VerticalAlignment="Center">
+                                <Border x:Name="Track"
+                                        CornerRadius="11"
+                                        Background="{StaticResource SearchFieldBrush}"
+                                        BorderBrush="{StaticResource ChipSelectedBorderBrush}"
+                                        BorderThickness="1"/>
+                                <Border x:Name="FocusRing"
+                                        Margin="-3"
+                                        CornerRadius="14"
+                                        BorderBrush="{StaticResource CircleIconFocusBrush}"
+                                        BorderThickness="1.5"
+                                        Opacity="0"/>
+                                <Ellipse x:Name="Thumb"
+                                         Width="16"
+                                         Height="16"
+                                         Margin="3,0"
+                                         HorizontalAlignment="Left"
+                                         Fill="{StaticResource ChipSelectedBrush}">
+                                    <Ellipse.Effect>
+                                        <DropShadowEffect Color="{StaticResource ShadowColor}"
+                                                          Direction="270"
+                                                          BlurRadius="4"
+                                                          ShadowDepth="1"
+                                                          Opacity="0.2"/>
+                                    </Ellipse.Effect>
+                                </Ellipse>
+                            </Grid>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                            </Trigger>
+
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
+                            </MultiTrigger>
+
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="False"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource ChipHoverBrush}"/>
+                            </MultiTrigger>
+
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Opção de fonte: nome escrito nela mesma e, abaixo, a prévia guardada no Tag da lista. -->
+        <Style x:Key="FontOptionItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row"
+                                Padding="12,8"
+                                CornerRadius="10"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="1">
+                            <ContentPresenter/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource RowHoverBrush}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource RowSelectedBrush}"/>
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource RowSelectedBorderBrush}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource CircleIconFocusBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="FontOptionTemplate">
+            <StackPanel>
+                <TextBlock Text="{Binding DisplayName}"
+                           FontFamily="{Binding Converter={StaticResource FontOptionFamily}}"
+                           FontWeight="{Binding Converter={StaticResource FontOptionWeight}}"
+                           FontSize="{StaticResource FontOptionNameFontSize}"
+                           Foreground="{StaticResource AppTextPrimaryBrush}"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                           Margin="0,2,0,0"
+                           FontFamily="{Binding Converter={StaticResource FontOptionFamily}}"
+                           FontWeight="{Binding Converter={StaticResource FontOptionWeight}}"
+                           FontSize="{StaticResource FontOptionPreviewFontSize}"
+                           Foreground="{StaticResource AppTextMutedBrush}"
+                           TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <Style x:Key="FontOptionListStyle" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource FontOptionItemStyle}"/>
+            <Setter Property="ItemTemplate" Value="{StaticResource FontOptionTemplate}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Border Background="{StaticResource AppBackdropBrush}"
+                BorderBrush="{StaticResource AppBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="16">
+
+            <Border.Effect>
+                <DropShadowEffect Color="{StaticResource ShadowColor}"
+                                  Direction="270"
+                                  BlurRadius="28"
+                                  ShadowDepth="9"
+                                  Opacity="0.24"/>
+            </Border.Effect>
+
+            <Grid Margin="24,16,24,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Barra de arraste e fechamento. -->
+                <Grid Grid.Row="0" Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="30"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Background="Transparent"
+                            MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                        <TextBlock Text="Configurações"
+                                   VerticalAlignment="Center"
+                                   FontSize="{StaticResource HeadingFontSize}"
+                                   FontWeight="{StaticResource HeadingFontWeight}"
+                                   Foreground="{StaticResource AppTextPrimaryBrush}"/>
+                    </Border>
+
+                    <Button Grid.Column="1"
+                            Width="30"
+                            Height="30"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            FocusVisualStyle="{x:Null}"
+                            ToolTip="Fechar"
+                            AutomationProperties.Name="Fechar configurações"
+                            Click="CloseButton_Click">
+
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Grid x:Name="CloseSurface" Background="Transparent">
+                                    <Ellipse x:Name="CloseHover" Fill="Transparent"/>
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="CloseHover"
+                                                Property="Fill"
+                                                Value="{StaticResource ChipHoverBrush}"/>
+                                        <Setter TargetName="CloseSurface"
+                                                Property="Opacity"
+                                                Value="0.9"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+
+                        <TextBlock Text="✕"
+                                   FontSize="{StaticResource ChromeGlyphFontSize}"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   IsHitTestVisible="False"/>
+                    </Button>
+                </Grid>
+
+                <!-- Desk. -->
+                <StackPanel Grid.Row="1" Margin="0,0,0,22">
+                    <TextBlock Text="DESK" Style="{StaticResource SectionLabelStyle}"/>
+
+                    <Border Style="{StaticResource SettingsCardStyle}" Padding="16,14">
+                        <CheckBox Style="{StaticResource SwitchStyle}"
+                                  IsChecked="{Binding DeskAlwaysOnTop, Mode=TwoWay}"
+                                  AutomationProperties.Name="Mostrar a pílula por cima de outros aplicativos">
+                            <StackPanel>
+                                <TextBlock Text="Mostrar a pílula por cima de outros aplicativos"
+                                           FontSize="{StaticResource SettingsSectionFontSize}"
+                                           FontWeight="{StaticResource ButtonFontWeight}"
+                                           Foreground="{StaticResource AppTextPrimaryBrush}"
+                                           TextWrapping="Wrap"/>
+                                <TextBlock Text="O Desk e as notas abertas por ele ficam acima das outras janelas."
+                                           Margin="0,3,0,0"
+                                           FontSize="{StaticResource HintFontSize}"
+                                           Foreground="{StaticResource AppTextMutedBrush}"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                    </Border>
+                </StackPanel>
+
+                <!-- Fontes. -->
+                <StackPanel Grid.Row="2">
+                    <TextBlock Text="FONTES" Style="{StaticResource SectionLabelStyle}"/>
+
+                    <Border Style="{StaticResource SettingsCardStyle}" Padding="12,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Fonte dos títulos" Style="{StaticResource ColumnLabelStyle}"/>
+                                <ListBox Style="{StaticResource FontOptionListStyle}"
+                                         ItemsSource="{Binding TitleFonts}"
+                                         SelectedItem="{Binding SelectedTitleFont, Mode=TwoWay}"
+                                         Tag="Ideia de projeto"
+                                         AutomationProperties.Name="Fonte dos títulos"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Fonte do texto" Style="{StaticResource ColumnLabelStyle}"/>
+                                <ListBox Style="{StaticResource FontOptionListStyle}"
+                                         ItemsSource="{Binding BodyFonts}"
+                                         SelectedItem="{Binding SelectedBodyFont, Mode=TwoWay}"
+                                         Tag="- comprar pão e café"
+                                         AutomationProperties.Name="Fonte do texto"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

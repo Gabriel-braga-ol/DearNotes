@@ -38,7 +38,11 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Recuperação do Desk no monitor principal quando a tela utilizada é desconectada.
 - Adaptação do tamanho e do posicionamento do Desk entre monitores com escalas de DPI diferentes.
 - Navegação do Desk por teclado, com foco visível, abertura e recolhimento do leque e troca de notas.
-- Tipografia em duas camadas, centralizada em `Themes/Theme.xaml`: a interface (títulos, botões, abas, busca e rótulos) usa a Inter, embutida no aplicativo, com Segoe UI Variable e Segoe UI como alternativas; o texto das notas, nos editores, na prévia da lista e nas cartas do Desk, usa a Excalifont, fonte manuscrita do Excalidraw, sempre no peso regular, sem itálico e na cor `#3A3A3A` (a prévia da lista fica em cinza). Tamanhos: corpo da nota de 22 px no editor da janela principal e de 19 px no Desk, ambos com altura de linha de 1,55; prévia da lista de 15 px, em uma linha com reticências; título da nota de 17 px; metadados de 12 px; botões e abas de 13 px; rótulos em caixa alta de 11 px. O texto usa suavização em tons de cinza.
+- Tipografia em três camadas, centralizada em `Themes/Theme.xaml`: a interface (barra da janela, botões, abas, busca e rótulos) usa sempre a Inter, embutida no aplicativo, com Segoe UI Variable e Segoe UI como alternativas; os títulos das notas (na lista, no editor da janela principal, nas cartas e no editor do Desk) usam a fonte de títulos escolhida, Inter por padrão; o texto das notas, nos editores, na prévia da lista e nas cartas do Desk, usa a fonte manuscrita escolhida, Excalifont (a fonte do Excalidraw) por padrão, sempre no peso regular, sem itálico e na cor `#3A3A3A` (a prévia da lista fica em cinza). Tamanhos: corpo da nota de 22 px no editor da janela principal e de 19 px no Desk, ambos com altura de linha de 1,55; prévia da lista de 15 px, em uma linha com reticências; título da nota de 17 px; metadados de 12 px; botões e abas de 13 px; rótulos em caixa alta de 11 px. Kalam e Gochi Hand, mais largas, usam 95% desses tamanhos e alturas de linha. O texto usa suavização em tons de cinza.
+- Botões circulares no topo da lista: **+** cria uma nota e a engrenagem abre as **Configurações**.
+- Janela de **Configurações**, modal e centralizada sobre a janela principal, com as mudanças aplicadas e salvas na hora, sem botão de salvar:
+  - **Desk:** "Mostrar a pílula por cima de outros aplicativos" mantém o Desk (faixa de pílulas e leque) e o editor aberto por ele acima das outras janelas.
+  - **Fontes:** "Fonte dos títulos" (Inter, Nunito, DM Sans e Lora em SemiBold, ou Excalifont no peso regular) e "Fonte do texto" (Excalifont, Patrick Hand, Kalam, Gochi Hand e Shantell Sans), escolhidas de forma independente. Cada opção aparece escrita na própria fonte, com uma prévia curta abaixo ("Ideia de projeto" nos títulos, "- comprar pão e café" no texto). A troca aparece na hora em todas as janelas abertas.
 
 ## Tecnologias
 
@@ -52,7 +56,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - `System.Text.Json` para leitura e gravação dos dados.
 - Criptografia AES-GCM e DPAPI (`System.Security.Cryptography.ProtectedData`, incluído no .NET 10 para Windows) para proteger as notas em repouso.
 - xUnit para os testes automatizados do núcleo.
-- Fontes embutidas como recurso do aplicativo em `DearNotes/Fonts`, para que a aparência não dependa do que está instalado: Inter (Regular, Medium, SemiBold, Bold e Italic, em arquivos estáticos, porque o WPF não interpreta os eixos de fontes variáveis) e as manuscritas Excalifont (a fonte do Excalidraw, convertida de WOFF2 para TTF sem alterações, já que o WPF não lê WOFF2), Patrick Hand, Gochi Hand e Kalam, estas três mantidas para testar a troca da fonte manuscrita. Todas são distribuídas sob a SIL Open Font License 1.1, com a licença ao lado de cada arquivo (`<Família>-OFL.txt`). A SF Pro não foi usada porque sua licença restringe o uso a plataformas da Apple.
+- Fontes embutidas como recurso do aplicativo em `DearNotes/Fonts`, para que a aparência não dependa do que está instalado: Inter (Regular, Medium, SemiBold, Bold e Italic, em arquivos estáticos, porque o WPF não interpreta os eixos de fontes variáveis) as opções de título Nunito, DM Sans e Lora (só o arquivo SemiBold, o único peso usado) e as manuscritas Excalifont (a fonte do Excalidraw, convertida de WOFF2 para TTF sem alterações, já que o WPF não lê WOFF2), Patrick Hand, Gochi Hand, Kalam e Shantell Sans (só o Regular). DM Sans e Lora vêm dos arquivos estáticos dos repositórios de origem; Nunito e Shantell Sans, que só são publicadas como fontes variáveis, vêm das instâncias estáticas servidas pelo Google Fonts. Todas são distribuídas sob a SIL Open Font License 1.1, com a licença ao lado de cada arquivo (`<Família>-OFL.txt`), também embutida no aplicativo junto com as fontes. A SF Pro não foi usada porque sua licença restringe o uso a plataformas da Apple.
 - APIs do Windows (Win32) via P/Invoke para consultar monitores, DPI efetivo, posicionar o Desk e ajustar a moldura da janela principal (cantos arredondados e maximização na área útil).
 - `WindowChrome` para arraste, redimensionamento e botões da janela personalizada.
 - Reconhecimento de DPI por monitor com `PerMonitorV2` no manifesto do aplicativo.
@@ -98,7 +102,7 @@ Para corrigir a formatação automaticamente, execute o mesmo comando sem `--ver
 
 ## Como usar
 
-1. Clique em **+ Nova nota** para criar uma anotação.
+1. Clique no botão circular **+**, no topo da lista, para criar uma anotação.
 2. Edite o título e o conteúdo no painel à direita. As alterações são salvas automaticamente.
 3. Use **Buscar notas** para localizar uma palavra no título ou no conteúdo. Se a nota aberta não corresponder à busca, a primeira nota encontrada é selecionada. Enquanto você edita uma nota, ela não sai da lista, mesmo que o texto deixe de corresponder; ao selecionar outra nota ou mudar a busca, ela é reavaliada. Limpe o campo para mostrar todas as notas novamente.
 4. Use os chips **Todas** e **No Desk** para alternar entre a lista completa e apenas as notas fixadas. A contagem ao lado do título mostra quantas notas estão visíveis.
@@ -106,6 +110,7 @@ Para corrigir a formatação automaticamente, execute o mesmo comando sem `--ver
 6. Para criar uma lista de tarefas, digite `[] ` no início de uma linha ou use **Ctrl+Shift+C** nas linhas selecionadas. Marque os itens com um clique na caixa ou com **Ctrl+Enter**; Enter num item vazio encerra a lista.
 7. Use **Fixar no Desk** no topo do editor para enviar a nota ao Desk; o mesmo botão a desafixa.
 8. Para excluir, use **Excluir** no topo do editor ou selecione uma nota na lista e pressione **Delete** com o foco na lista. A exclusão sempre pede confirmação. Ao editar um texto, Delete mantém sua função normal de apagar caracteres.
+9. Clique na engrenagem, ao lado do **+**, para abrir as **Configurações**. Ligue "Mostrar a pílula por cima de outros aplicativos" para manter o Desk sempre visível e escolha as fontes dos títulos e do texto; tudo vale na hora e é salvo automaticamente. Feche pelo **✕** ou com **Escape**.
 
 Criar uma nota limpa a busca e o filtro **No Desk** para que a nova anotação fique visível. Ao excluir, a próxima seleção é escolhida entre as notas visíveis na lista. Também é possível arrastar a janela pela barra de título personalizada, usar duplo clique nela para maximizar ou restaurar e acessar o menu do sistema com **Alt+Espaço**.
 
@@ -120,6 +125,8 @@ Criar uma nota limpa a busca e o filtro **No Desk** para que a nova anotação f
 7. Mantenha o botão direito pressionado sobre qualquer parte do Desk (faixa de pílulas, abas ou cartas) e arraste para ajustar a altura, mudar de lado ou levar o Desk para outro monitor. Ao soltar, ele se encaixa na lateral da tela onde está o cursor e salva o monitor e a posição.
 
 Também é possível operar o Desk pelo teclado. Com o foco no baralho, **Enter** ou **Espaço** abre e recolhe o leque, e **Escape** o recolhe. Com o leque aberto, use **Tab** ou as setas para percorrer as cartas (a carta com o foco desliza para fora do baralho, como no hover; nas pontas do leque, as setas rolam para as notas seguintes ou anteriores e, depois da última nota fixada, voltam à primeira), **Enter** ou **Espaço** para abrir a nota e **Escape** para recolher o leque e devolver o foco ao baralho. O foco atual é indicado por um contorno no baralho e na carta.
+
+Por padrão, o Desk e o editor se comportam como janelas comuns e podem ficar atrás de outros aplicativos. Com "Mostrar a pílula por cima de outros aplicativos" ligado nas Configurações, os dois ficam sempre acima das outras janelas; a mudança vale na hora e também ao iniciar, sem alterar o leque, o arraste nem a posição salva.
 
 Uma nota aberta permanece no editor ao retirar o mouse. Desafixar ou excluir essa nota pela janela principal fecha o editor. Ao fechar a janela principal, as janelas do Desk e do editor também são fechadas.
 
@@ -187,6 +194,22 @@ A indicação de quais notas estão fixadas no Desk também é salva em `notes.j
 
 A posição vertical é armazenada proporcionalmente à área disponível e restaurada ao iniciar. Se o monitor salvo não estiver disponível, ou se o arquivo antigo não contiver seu identificador, o Desk usa o monitor principal. Se esse arquivo não existir ou contiver dados inválidos, o Desk usa a posição padrão: lado direito, centralizado no monitor principal. Falhas de leitura ou gravação da posição são registradas na saída de depuração.
 
+As preferências da janela de Configurações ficam em texto puro, porque não contêm dados das notas:
+
+```text
+%LocalAppData%\DearNotes\settings.json
+```
+
+```json
+{
+  "DeskAlwaysOnTop": false,
+  "TitleFont": "Inter",
+  "BodyFont": "Excalifont"
+}
+```
+
+O arquivo é gravado a cada mudança, primeiro em `settings.json.tmp` e depois no lugar do principal. Se ele não existir ou for inválido, o aplicativo usa os padrões acima; uma fonte que não está na lista volta à fonte padrão, mantendo os demais valores. Esses casos e as falhas de gravação são registrados em `app.log` e não interrompem o aplicativo.
+
 Na primeira execução com o nome **DearNotes**, se existir a pasta antiga `%LocalAppData%\SideNotes`, o aplicativo copia `notes.json` e `desk_position.json` para a nova pasta. Os arquivos antigos não são apagados e permanecem como cópia de segurança; uma marca interna evita repetir a cópia. Se a migração falhar, o aplicativo é encerrado sem prosseguir.
 
 Falhas inesperadas do aplicativo são registradas em:
@@ -203,7 +226,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `DearNotes/App.xaml` e `DearNotes/App.xaml.cs` | Inicialização da criptografia, do repositório compartilhado e dos ViewModels, garantia de instância única, tratamento global de falhas, criação das janelas e encerramento dos serviços. |
+| `DearNotes/App.xaml` e `DearNotes/App.xaml.cs` | Inicialização da criptografia, do repositório compartilhado, das Configurações (leitura de `settings.json` e aplicação das fontes antes da primeira janela) e dos ViewModels, garantia de instância única, tratamento global de falhas, criação das janelas e encerramento dos serviços. |
 | `DearNotes.Core/Models/Note.cs` | Dados da nota, incluindo identificador, datas, fixação no Desk e notificações de alteração. |
 | `DearNotes.Core/Models/NotePalette.cs` | Paleta de cores das notas, usada na atribuição automática e nos seletores de cor dos editores, que só aceitam cores dela, e frações de escurecimento do contorno das amostras. |
 | `DearNotes.Core/Models/ChecklistText.cs` | Regras de texto da checklist: conversão entre o markdown gravado (`- [ ] `/`- [x] `) e o marcador invisível do editor (EM SPACE ou EM QUAD, que guarda o estado, seguido de THIN SPACE), e as edições de cada atalho (alternar linhas, marcar, Enter, Backspace, Delete, conversão de `[] ` digitado e posição do cursor). |
@@ -213,10 +236,18 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Core/Models/NotesDocument.cs` | Documento versionado que envolve a lista de notas em `notes.json`. |
 | `DearNotes.Core/Models/NoteDocument.cs` | Representação persistida de uma nota, com identificador, conteúdo, cor, fixação e datas. |
 | `DearNotes.Core/Models/DeskPosition.cs` | Identificador do monitor, lado e posição vertical do Desk. |
-| `DearNotes/ViewModels/MainViewModel.cs` | Seleção, busca, filtro do Desk, contagem de notas visíveis e ações da janela principal, incluindo a confirmação de exclusão e a delegação da criação e do salvamento ao repositório. |
-| `DearNotes/ViewModels/DeskViewModel.cs` | Visões das notas fixadas (todas, as do leque a partir da posição rolada e as primeiras, representadas pelas pílulas), rolagem do leque, estado do Desk, criação de nota direto do Desk e transições de abertura, fechamento, expansão e mudança de lado. |
-| `DearNotes/Views/MainWindow.xaml` | Layout, estilos e bindings da interface, incluindo a moldura personalizada, a lista lateral, os chips de filtro e o editor em cartão. |
-| `DearNotes/Views/MainWindow.xaml.cs` | Interações visuais, foco, atalhos e botões de minimizar, maximizar e fechar da janela principal. |
+| `DearNotes.Core/Models/AppSettings.cs` | Preferências das Configurações (Desk por cima dos outros aplicativos, fonte dos títulos e fonte do texto), com notificações de alteração; a mesma instância é compartilhada pelo Desk, pelo tema e pela janela de Configurações. |
+| `DearNotes.Core/Models/NoteFontOption.cs` e `NoteFonts.cs` | Lista única das fontes selecionáveis (nome mostrado, família do arquivo, peso e escala dos tamanhos do texto), padrões e busca por nome, usada pelos seletores, pela validação de `settings.json` e pela aplicação do tema. |
+| `DearNotes.Core/Services/ISettingsStore.cs` e `SettingsStore.cs` | Contrato e implementação da leitura, validação e gravação de `settings.json`, com volta aos padrões e registro em log quando o arquivo falta, é inválido ou traz uma fonte desconhecida. |
+| `DearNotes/ViewModels/SettingsViewModel.cs` | Estado da janela de Configurações: aplica cada escolha às configurações compartilhadas e as grava na hora, aceitando só fontes da lista. |
+| `DearNotes/Views/SettingsWindow.xaml` e `DearNotes/Views/SettingsWindow.xaml.cs` | Janela modal de Configurações, centralizada sobre a janela principal, com o interruptor do Desk e os seletores de fonte; o code-behind cuida só do arraste e do fechamento. |
+| `DearNotes/Views/Converters/FontOptionFamilyConverter.cs` e `FontOptionWeightConverter.cs` | Família e peso de uma opção de fonte, para escrever cada opção do seletor na própria fonte. |
+| `DearNotes/Services/NoteFontResources.cs` | Converte uma opção de `NoteFonts` em `FontFamily` e `FontWeight` do WPF, a partir do caminho relativo usado pelo tema. |
+| `DearNotes/Services/NoteFontThemeService.cs` | Substitui em `Application.Resources` as fontes dos títulos e do texto e os tamanhos do texto (com a escala da fonte), na inicialização e a cada mudança das Configurações. |
+| `DearNotes/ViewModels/MainViewModel.cs` | Seleção, busca, filtro do Desk, contagem de notas visíveis e ações da janela principal, incluindo a confirmação de exclusão, a delegação da criação e do salvamento ao repositório e o pedido de abertura das Configurações. |
+| `DearNotes/ViewModels/DeskViewModel.cs` | Visões das notas fixadas (todas, as do leque a partir da posição rolada e as primeiras, representadas pelas pílulas), rolagem do leque, estado do Desk, criação de nota direto do Desk, transições de abertura, fechamento, expansão e mudança de lado e a preferência de ficar por cima dos outros aplicativos. |
+| `DearNotes/Views/MainWindow.xaml` | Layout, estilos e bindings da interface, incluindo a moldura personalizada, a lista lateral com os botões circulares de nova nota e de Configurações, os chips de filtro e o editor em cartão. |
+| `DearNotes/Views/MainWindow.xaml.cs` | Interações visuais, foco, atalhos, abertura modal das Configurações e botões de minimizar, maximizar e fechar da janela principal. |
 | `DearNotes/Views/Converters/RelativeTimeConverter.cs`, `ShortDateConverter.cs` e `PreviewTextConverter.cs` | Conversores de apresentação da lista e do editor: tempo relativo, data curta e prévia do conteúdo em uma linha. |
 | `DearNotes/Views/Converters/TabLabelConverter.cs` | Título da nota em maiúsculas e em uma linha para a aba vertical das cartas do Desk. |
 | `DearNotes/Views/Converters/MoreNotesLabelConverter.cs` | Texto do bloco **+N mais** do leque, ou **Voltar ao início** quando não há notas depois da última carta. |
@@ -248,8 +279,8 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/Services/IDialogService.cs` e `MessageBoxDialogService.cs` | Contrato e implementação dos avisos e confirmações exibidos ao usuário, sem `MessageBox` nas Views. |
 | `DearNotes/ViewModels/RelayCommand.cs` | Implementação de `ICommand` usada pelas ações dos ViewModels. |
 | `DearNotes/ViewModels/RelayCommand{T}.cs` | `ICommand` com parâmetro tipado, usada pelo seletor de cor. |
-| `DearNotes/Themes/Theme.xaml` | Paleta de brushes e tipografia compartilhadas pelas janelas: famílias (`UiFontFamily` e `HandFontFamily`), pesos, tamanhos e alturas de linha. Para testar outra fonte manuscrita, basta trocar a linha de `HandFontFamily` por `../Fonts/#Patrick Hand`, `../Fonts/#Gochi Hand` ou `../Fonts/#Kalam`. Carregada em `App.xaml`. |
-| `DearNotes/Fonts/` | Fontes embutidas (Inter, Excalifont, Patrick Hand, Gochi Hand e Kalam) e suas licenças. |
+| `DearNotes/Themes/Theme.xaml` | Paleta de brushes, tipografia compartilhada pelas janelas (famílias `UiFontFamily`, `TitleFontFamily`, `HandFontFamily` e `IconFontFamily`, pesos, tamanhos e alturas de linha) e o estilo `CircleIconButtonStyle` dos botões circulares. As fontes dos títulos e do texto e os tamanhos do texto são os padrões que `NoteFontThemeService` substitui conforme as Configurações. Carregada em `App.xaml`. |
+| `DearNotes/Fonts/` | Fontes embutidas (Inter, Nunito, DM Sans, Lora, Excalifont, Patrick Hand, Gochi Hand, Kalam e Shantell Sans) e suas licenças, também embutidas. |
 | `DearNotes/Themes/NoteTextEditor.xaml` | Estilo do campo de texto das notas nos dois editores: o modelo do `TextBox` com a camada da checklist e o conversor do conteúdo. |
 | `DearNotes/Themes/NoteColorPicker.xaml` | Estilo do seletor de cor compartilhado pelos dois editores (amostras de 16 px com cantos de 5 px, 6 px de espaço e contorno animado em 120 ms), carregado em `App.xaml`. |
 | `DearNotes/Services/IScreenService.cs` e `DeskScreenService.cs` | Contrato e implementação da consulta dos monitores, área útil, DPI efetivo, posição do cursor e dimensões e posicionamento tolerante a falhas da janela via Win32. |
@@ -266,10 +297,12 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/ChecklistTextTests.cs` | Conversão entre markdown e editor, alternância de linhas, marcação, Enter, Backspace, Delete, `[] ` digitado, posição do cursor e deslocamento da seleção. |
 | `DearNotes.Tests/ChecklistPaletteTests.cs` | Cores da caixa de seleção: par de referência do design, ordem de escurecimento e cores inválidas. |
 | `DearNotes.Tests/ColorShadingTests.cs` | Escurecimento das cores: par de referência do design, cinza, limites e cores inválidas. |
-| `DearNotes.Tests/ThemeFontsTests.cs` | Fontes do tema carregadas dos arquivos embutidos, sem cair na alternativa do sistema: Inter com pesos reais, Excalifont e as manuscritas alternativas. |
-| `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca (inclusive durante a edição), filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos, estado do leque e rolagem das notas fixadas além das oito visíveis. |
+| `DearNotes.Tests/ThemeFontsTests.cs` | Fontes do tema carregadas dos arquivos embutidos, sem cair na alternativa do sistema: Inter com pesos reais, a fonte padrão dos títulos e a do texto, cada opção das Configurações no peso real, sem negrito sintetizado, e a licença OFL embutida de cada família. |
+| `DearNotes.Tests/NoteFontsTests.cs` e `NoteFontThemeServiceTests.cs` | Lista de fontes (padrões, pesos, escalas e nomes desconhecidos) e aplicação das fontes e dos tamanhos com escala aos recursos do tema. |
+| `DearNotes.Tests/SettingsStoreTests.cs` e `SettingsViewModelTests.cs` | Ida e volta de `settings.json`, arquivo ausente, JSON inválido, fonte desconhecida, falha de gravação e as mudanças das Configurações aplicadas e gravadas na hora. |
+| `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca (inclusive durante a edição), filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos, pedido das Configurações, estado do leque, rolagem das notas fixadas além das oito visíveis e preferência de ficar por cima dos outros aplicativos. |
 | `DearNotes.Tests/DeskNoteWindowTests.cs` | Limites da janela de notas do leque, contagem das notas restantes e avanço por página. |
-| `DearNotes.Tests/FakeNotesRepository.cs` e `RecordingDialogService.cs` | Dublês de `INotesRepository` e `IDialogService` usados nos testes de ViewModel. |
+| `DearNotes.Tests/FakeNotesRepository.cs`, `RecordingDialogService.cs` e `RecordingSettingsStore.cs` | Dublês de `INotesRepository`, `IDialogService` e `ISettingsStore` usados nos testes de ViewModel. |
 | `DearNotes/app.manifest` | Configuração de reconhecimento de DPI por monitor (`PerMonitorV2`). |
 | `AGENTS.md` | Regras de arquitetura, convenções de código, comandos e restrições; deve ser consultado antes de alterar o projeto. |
 | `.editorconfig` e `Directory.Build.props` | Estilo de código compartilhado, analisadores no nível mais recente e avisos tratados como erro. |
@@ -278,7 +311,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 
 `App.xaml`, `App.xaml.cs`, `AssemblyInfo.cs` e `app.manifest` permanecem na raiz do projeto WPF. O `README.md` e o `AGENTS.md` ficam na raiz do repositório.
 
-Os dois ViewModels utilizam a mesma instância de `NotesRepository` por meio de `INotesRepository` e compartilham os mesmos objetos `Note`. A janela do editor usa o `DeskViewModel` já existente, sem manter cópia própria das notas. O autosave fica centralizado no repositório; cada janela mantém seu próprio estado de interface. O repositório expõe o evento `NoteChanged`, usado pelo Desk para acompanhar alterações de fixação sem duplicar o acompanhamento individual das notas. A geometria do Desk vive em `DeskGeometry`, permitindo testar o posicionamento sem abrir janelas. O `DeskLayoutService` mantém o monitor atual, a largura, a posição vertical e o encaixe, aplicando essa geometria à janela, ao baralho e às cartas do leque. O `DeskDragController` cuida do arraste do baralho, da captura do mouse e da troca de monitor. O `DeskFanAnimator` centraliza a abertura e o recolhimento do leque, as animações escalonadas das cartas, o deslize da carta escolhida, as transições do baralho e do botão **+** e o atraso de recolhimento. O `DeskKeyboardNavigator` concentra os atalhos e a movimentação de foco entre o baralho e as cartas. O `DeskViewModel` também cria a nota do botão **+**, aplicando o limite de notas fixadas e abrindo o editor. O acesso a arquivos e telas é injetado por `INoteStore`, `IDeskPositionStore` e `IScreenService`. O `NotesRepository` recebe a fila `NotesAutoSaver` e a forma de postar ações na interface em vez de criá-las internamente; a fila recebe cópias das notas, executa a gravação em segundo plano e descarta snapshots intermediários quando já existe um mais recente; ao fechar, a janela principal aguarda a fila terminar antes de encerrar.
+Os dois ViewModels utilizam a mesma instância de `NotesRepository` por meio de `INotesRepository` e compartilham os mesmos objetos `Note`. A janela do editor usa o `DeskViewModel` já existente, sem manter cópia própria das notas. O autosave fica centralizado no repositório; cada janela mantém seu próprio estado de interface. O repositório expõe o evento `NoteChanged`, usado pelo Desk para acompanhar alterações de fixação sem duplicar o acompanhamento individual das notas. A geometria do Desk vive em `DeskGeometry`, permitindo testar o posicionamento sem abrir janelas. O `DeskLayoutService` mantém o monitor atual, a largura, a posição vertical e o encaixe, aplicando essa geometria à janela, ao baralho e às cartas do leque. O `DeskDragController` cuida do arraste do baralho, da captura do mouse e da troca de monitor. O `DeskFanAnimator` centraliza a abertura e o recolhimento do leque, as animações escalonadas das cartas, o deslize da carta escolhida, as transições do baralho e do botão **+** e o atraso de recolhimento. O `DeskKeyboardNavigator` concentra os atalhos e a movimentação de foco entre o baralho e as cartas. O `DeskViewModel` também cria a nota do botão **+**, aplicando o limite de notas fixadas e abrindo o editor. O acesso a arquivos e telas é injetado por `INoteStore`, `IDeskPositionStore`, `ISettingsStore` e `IScreenService`. As Configurações vivem numa única instância de `AppSettings`: o `SettingsViewModel` a altera e grava, o `DeskViewModel` expõe dela o `IsAlwaysOnTop` ligado ao `Topmost` do Desk e do editor, e o `NoteFontThemeService` troca as fontes nos recursos do aplicativo. O `NotesRepository` recebe a fila `NotesAutoSaver` e a forma de postar ações na interface em vez de criá-las internamente; a fila recebe cópias das notas, executa a gravação em segundo plano e descarta snapshots intermediários quando já existe um mais recente; ao fechar, a janela principal aguarda a fila terminar antes de encerrar.
 
 A criptografia também é injetada: o Core define `INoteEncryption` e `IKeyProvider`, `AesGcmNoteEncryption` implementa o envelope AES-GCM e o aplicativo WPF fornece a chave por meio de `DpapiKeyProvider`. Assim, os testes usam uma chave fixa e não dependem do DPAPI nem do perfil do Windows. A chave nunca é gravada em texto puro e é zerada da memória após cada operação de criptografia ou descriptografia.
 

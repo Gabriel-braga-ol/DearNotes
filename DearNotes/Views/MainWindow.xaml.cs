@@ -12,12 +12,15 @@ namespace DearNotes.Views
     {
         private readonly MainViewModel viewModel;
 
+        private readonly SettingsViewModel settingsViewModel;
+
         private bool isClosing;
 
         private bool closeConfirmed;
 
         public MainWindow(
             MainViewModel viewModel,
+            SettingsViewModel settingsViewModel,
             WindowFrameService windowFrameService)
         {
             ArgumentNullException.ThrowIfNull(windowFrameService);
@@ -25,8 +28,10 @@ namespace DearNotes.Views
             InitializeComponent();
 
             this.viewModel = viewModel;
+            this.settingsViewModel = settingsViewModel;
 
             viewModel.NoteCreated += ViewModel_NoteCreated;
+            viewModel.SettingsRequested += ViewModel_SettingsRequested;
 
             Closed += MainWindow_Closed;
             Loaded += MainWindow_Loaded;
@@ -102,6 +107,16 @@ namespace DearNotes.Views
             TitleTextBox.Focus();
         }
 
+        private void ViewModel_SettingsRequested()
+        {
+            var settingsWindow = new SettingsWindow(settingsViewModel)
+            {
+                Owner = this
+            };
+
+            settingsWindow.ShowDialog();
+        }
+
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             viewModel.ShowLoadWarningIfAny();
@@ -110,6 +125,7 @@ namespace DearNotes.Views
         private void MainWindow_Closed(object? sender, EventArgs e)
         {
             viewModel.NoteCreated -= ViewModel_NoteCreated;
+            viewModel.SettingsRequested -= ViewModel_SettingsRequested;
 
             viewModel.Dispose();
         }
