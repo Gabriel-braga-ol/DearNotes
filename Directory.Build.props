@@ -15,6 +15,9 @@
 
     <!-- Determinismo em CI, sem quebrar o build local. -->
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!-- O executável publicado é um só; os símbolos dentro dele mantêm os números de linha em app.log. -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
   </PropertyGroup>
 
 </Project>

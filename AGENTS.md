@@ -25,6 +25,7 @@ Execute a partir da raiz do repositório (onde está `DearNotes.slnx`):
 | Executar os testes | `dotnet test .\DearNotes.slnx` |
 | Verificar a formatação | `dotnet format .\DearNotes.slnx --verify-no-changes` |
 | Corrigir a formatação | `dotnet format .\DearNotes.slnx` |
+| Publicar o executável | `dotnet publish .\DearNotes\DearNotes.csproj -p:PublishProfile=win-x64` |
 | Limpar artefatos | `dotnet clean .\DearNotes.slnx` |
 | Restaurar dependências | `dotnet restore .\DearNotes.slnx` |
 
@@ -36,7 +37,7 @@ A solução tem três projetos: `DearNotes` (WPF), `DearNotes.Core` (modelos, pe
 - `DearNotes.Core/`: `Models/` e `Services/` com modelos, persistência, criptografia e geometria, sem WPF.
 - `DearNotes.Tests/`: testes xUnit do Core, dos ViewModels e dos recursos do tema.
 - `docs/`: logo, demonstração em GIF e, em `arquitetura/`, os detalhes de implementação.
-- `.github/`: CI com formatação, build e testes. `.opencode/`: skills locais para agentes.
+- `.github/`: CI com formatação, build e testes, e o workflow de release. `.opencode/`: skills locais para agentes.
 
 O papel de cada pasta está em [visao-geral.md](docs/arquitetura/visao-geral.md).
 
@@ -44,7 +45,7 @@ O papel de cada pasta está em [visao-geral.md](docs/arquitetura/visao-geral.md)
 
 | Arquivo | Leia antes de mexer em |
 | --- | --- |
-| [visao-geral.md](docs/arquitetura/visao-geral.md) | Projetos, camadas, pastas, inicialização, dependências e ferramentas |
+| [visao-geral.md](docs/arquitetura/visao-geral.md) | Projetos, camadas, pastas, inicialização, dependências, ferramentas e release |
 | [tipografia-e-tema.md](docs/arquitetura/tipografia-e-tema.md) | Fontes, tamanhos, cores, ícones, botões circulares e seletor de cor |
 | [desk.md](docs/arquitetura/desk.md) | Baralho, leque, editor do Desk, moldura das janelas, Win32, monitores e DPI |
 | [editor-e-checklist.md](docs/arquitetura/editor-e-checklist.md) | Lista e editor da janela principal, checklist, esmaecimento, busca e conversores |
