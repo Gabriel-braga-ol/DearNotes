@@ -118,6 +118,10 @@ Tudo fica no seu computador, em `%LocalAppData%\DearNotes`:
 - [ ] Preparar a distribuição pública: publicação `self-contained`, instalador com atualização e executável assinado.
 - [ ] Avaliar a troca do `notes.json` por SQLite quando surgirem histórico de versões, anexos, busca em grande volume ou sincronização, sem perder a criptografia.
 
+## Licença
+
+O código está sob a [licença MIT](LICENSE). As fontes embutidas seguem a SIL Open Font License 1.1, com o texto de cada uma em [`DearNotes/Fonts`](DearNotes/Fonts).
+
 ## Autor
 
 Desenvolvido por **Gabriel Braga** como projeto de aprendizado em C#/.NET e portfólio.
