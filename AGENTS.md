@@ -37,7 +37,8 @@ A solução tem três projetos: `DearNotes` (WPF), `DearNotes.Core` (modelos, pe
 - `DearNotes.Core/`: `Models/` e `Services/` com modelos, persistência, criptografia e geometria, sem WPF.
 - `DearNotes.Tests/`: testes xUnit do Core, dos ViewModels e dos recursos do tema.
 - `docs/`: logo, demonstração em GIF e, em `arquitetura/`, os detalhes de implementação.
-- `.github/`: CI com formatação, build e testes, e o workflow de release. `.opencode/`: skills locais para agentes.
+- `site/`: landing page em HTML, CSS e JavaScript puros, sem build e com caminhos relativos.
+- `.github/`: CI com formatação, build e testes, o workflow de release e a publicação do site. `.opencode/`: skills locais para agentes.
 
 O papel de cada pasta está em [visao-geral.md](docs/arquitetura/visao-geral.md).
 
