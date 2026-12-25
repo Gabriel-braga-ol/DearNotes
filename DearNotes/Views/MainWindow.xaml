@@ -365,6 +365,7 @@ TextOptions.TextRenderingMode="Grayscale"
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <Grid Grid.Row="0">
@@ -685,6 +686,29 @@ TextOptions.TextRenderingMode="Grayscale"
                                 </TextBlock.Style>
                             </TextBlock>
                         </Grid>
+
+                        <!-- Só aparece com a versão nova já baixada; o DataContext é o UpdateViewModel. -->
+                        <Button x:Name="UpdateButton"
+                                Grid.Row="4"
+                                Margin="0,12,0,0"
+                                Command="{Binding RestartCommand}"
+                                Content="{Binding RestartText}"
+                                ToolTip="Se preferir, a atualização é instalada quando você fechar o aplicativo">
+                            <Button.Style>
+                                <Style TargetType="Button"
+                                       BasedOn="{StaticResource PillButtonStyle}">
+                                    <Setter Property="Visibility"
+                                            Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsUpdateReady}"
+                                                     Value="True">
+                                            <Setter Property="Visibility"
+                                                    Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </Grid>
                 </Border>
 
