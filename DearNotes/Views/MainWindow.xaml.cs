@@ -14,6 +14,8 @@ namespace DearNotes.Views
 
         private readonly SettingsViewModel settingsViewModel;
 
+        private readonly UpdateViewModel updateViewModel;
+
         private bool isClosing;
 
         private bool closeConfirmed;
@@ -21,6 +23,7 @@ namespace DearNotes.Views
         public MainWindow(
             MainViewModel viewModel,
             SettingsViewModel settingsViewModel,
+            UpdateViewModel updateViewModel,
             WindowFrameService windowFrameService)
         {
             ArgumentNullException.ThrowIfNull(windowFrameService);
@@ -29,15 +32,18 @@ namespace DearNotes.Views
 
             this.viewModel = viewModel;
             this.settingsViewModel = settingsViewModel;
+            this.updateViewModel = updateViewModel;
 
             viewModel.NoteCreated += ViewModel_NoteCreated;
             viewModel.SettingsRequested += ViewModel_SettingsRequested;
+            updateViewModel.RestartRequested += Close;
 
             Closed += MainWindow_Closed;
             Loaded += MainWindow_Loaded;
 
             windowFrameService.Attach(this);
 
+            UpdateButton.DataContext = updateViewModel;
             DataContext = viewModel;
         }
 
@@ -94,6 +100,7 @@ namespace DearNotes.Views
             if (!await viewModel.ConfirmCloseAsync())
             {
                 isClosing = false;
+                updateViewModel.CancelRestart();
                 return;
             }
 
@@ -126,6 +133,7 @@ namespace DearNotes.Views
         {
             viewModel.NoteCreated -= ViewModel_NoteCreated;
             viewModel.SettingsRequested -= ViewModel_SettingsRequested;
+            updateViewModel.RestartRequested -= Close;
 
             viewModel.Dispose();
         }

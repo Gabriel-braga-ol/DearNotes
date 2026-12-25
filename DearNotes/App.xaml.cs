@@ -21,6 +21,10 @@ namespace DearNotes
 
         private NoteFontThemeService? noteFontThemeService;
 
+        private UpdateViewModel? updateViewModel;
+
+        private bool isWindowsSessionEnding;
+
         private Mutex? singleInstanceMutex;
 
         private readonly MessageBoxDialogService dialogService = new();
@@ -120,9 +124,14 @@ namespace DearNotes
                 settingsStore,
                 backupViewModel);
 
+            updateViewModel = new UpdateViewModel(
+                new VelopackAppUpdater(),
+                AppLogger.LogError);
+
             MainWindow window = new MainWindow(
                 viewModel,
                 settingsViewModel,
+                updateViewModel,
                 windowFrameService);
 
             window.Show();
@@ -138,6 +147,8 @@ namespace DearNotes
             deskWindow.Show();
 
             window.Closed += (_, _) => deskWindow.Close();
+
+            _ = updateViewModel.DownloadLatestAsync();
         }
 
         private bool TryAcquireSingleInstance()
@@ -258,6 +269,13 @@ namespace DearNotes
             dispatcher.BeginInvoke(action);
         }
 
+        protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+        {
+            isWindowsSessionEnding = true;
+
+            base.OnSessionEnding(e);
+        }
+
         protected override void OnExit(ExitEventArgs e)
         {
             DispatcherUnhandledException -= OnDispatcherUnhandledException;
@@ -265,6 +283,9 @@ namespace DearNotes
             TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
 
             Dispose();
+
+            // O Windows poderia encerrar o atualizador no meio da troca dos arquivos.
+            if (!isWindowsSessionEnding) updateViewModel?.ApplyOnExit();
 
             base.OnExit(e);
         }

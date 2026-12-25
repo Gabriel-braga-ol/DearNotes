@@ -29,14 +29,18 @@ Aplicativo de notas para Windows, feito em **C# com WPF (.NET 10)**, com salvame
 
 ## Baixar
 
-Para Windows de 64 bits (x64), sem precisar instalar o .NET:
+Para Windows de 64 bits (x64), sem precisar instalar o .NET, na [página de releases](https://github.com/Gabriel-braga-ol/DearNotes/releases/latest):
 
-1. Baixe o `DearNotes-<versão>-win-x64.exe` na [página de releases](https://github.com/Gabriel-braga-ol/DearNotes/releases/latest).
-2. Coloque-o em uma pasta de sua preferência e abra. Não há instalador.
+| Opção | Arquivo | Atualização |
+| --- | --- | --- |
+| Instalador (a partir da versão seguinte à 1.0.0) | `GabrielBraga.DearNotes-win-Setup.exe` | Automática |
+| Executável avulso | `DearNotes-<versão>-win-x64.exe` | Feche o aplicativo e troque o arquivo |
 
-O executável ainda não é assinado, então o Windows pode mostrar um aviso do SmartScreen. Para conferir o arquivo antes de abrir, compare o resultado de `Get-FileHash` com o `.sha256` da mesma release.
+O instalador não pede administrador e cria atalhos no Menu Iniciar e na área de trabalho. Ao abrir, o aplicativo instalado consulta o GitHub e baixa a versão nova, se houver; nenhuma nota é enviada. Ela é instalada quando você fecha o aplicativo ou clica em **Reiniciar e atualizar**. O executável avulso não acessa a internet.
 
-Para atualizar, feche o aplicativo e troque o executável; as notas ficam em outra pasta e são mantidas.
+As duas opções usam as mesmas notas, que ficam em outra pasta: atualizar ou desinstalar não as apaga.
+
+Os arquivos ainda não são assinados, então o Windows pode mostrar um aviso do SmartScreen. Para conferir o executável avulso antes de abrir, compare o resultado de `Get-FileHash` com o `.sha256` da mesma release.
 
 ## Executar pelo código
 
@@ -119,7 +123,7 @@ Tudo fica no seu computador, em `%LocalAppData%\DearNotes`:
 
 ## Destaques técnicos
 
-- **MVVM em três projetos:** interface WPF, núcleo sem dependência de janelas e testes, sem pacotes externos no aplicativo. [Visão geral](docs/arquitetura/visao-geral.md)
+- **MVVM em três projetos:** interface WPF, núcleo sem dependência de janelas e testes, com um único pacote externo no aplicativo, o do instalador. [Visão geral](docs/arquitetura/visao-geral.md)
 - **Criptografia em repouso:** AES-GCM de 256 bits, com a chave protegida pelo DPAPI e detecção de arquivos adulterados. [Persistência](docs/arquitetura/persistencia.md)
 - **Autosave em segundo plano:** gravação a partir de cópias imutáveis, sem travar a interface, com novas tentativas em caso de falha. [Persistência](docs/arquitetura/persistencia.md#autosave-em-segundo-plano)
 - **Geometria testável:** o posicionamento do Desk em vários monitores e escalas de DPI é cálculo puro, testado sem abrir janelas. [Desk](docs/arquitetura/desk.md#geometria)
@@ -128,7 +132,6 @@ Tudo fica no seu computador, em `%LocalAppData%\DearNotes`:
 
 ## Próximas etapas
 
-- [ ] Criar um instalador com atualização.
 - [ ] Assinar o executável.
 - [ ] Avaliar a troca do `notes.json` por SQLite quando surgirem histórico de versões, anexos, busca em grande volume ou sincronização, sem perder a criptografia.
 

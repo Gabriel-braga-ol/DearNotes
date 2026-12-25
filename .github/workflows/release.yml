@@ -12,6 +12,9 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   CI: true
+  # O Velopack instala em %LocalAppData%\<ID> e apaga essa pasta ao desinstalar.
+  # O ID nunca pode ser "DearNotes", a pasta das notas, nem mudar depois da primeira release.
+  PACKAGE_ID: GabrielBraga.DearNotes
 
 jobs:
   release:
@@ -38,7 +41,7 @@ jobs:
       - name: Executar testes
         run: dotnet test .\DearNotes.slnx --configuration Release
 
-      - name: Publicar o executável
+      - name: Publicar o executável avulso
         run: dotnet publish .\DearNotes\DearNotes.csproj -p:PublishProfile=win-x64
 
       - name: Preparar os arquivos
@@ -48,10 +51,27 @@ jobs:
           $hash = (Get-FileHash ".\artifacts\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $name" | Out-File ".\artifacts\$name.sha256" -Encoding ascii
 
-      # Fica como rascunho para que o texto e o executável sejam conferidos antes de publicar.
+      - name: Publicar os arquivos do instalador
+        run: dotnet publish .\DearNotes\DearNotes.csproj -p:PublishProfile=win-x64-instalador
+
+      # O pacote da versão anterior permite gerar a atualização só com as diferenças.
+      - name: Criar o instalador
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet tool restore
+          dotnet vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:GH_TOKEN --outputDir .\artifacts\velopack
+          dotnet vpk pack --packId $env:PACKAGE_ID --packVersion $env:VERSION --runtime win-x64 --packDir .\artifacts\instalador --mainExe DearNotes.exe --packTitle DearNotes --packAuthors "Gabriel Braga" --icon .\DearNotes\Assets\app.ico --noPortable --outputDir .\artifacts\velopack
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # Fica como rascunho para que o texto e os arquivos sejam conferidos antes de publicar.
       - name: Criar o rascunho da release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
           $name = "DearNotes-$env:VERSION-win-x64.exe"
           gh release create $env:GITHUB_REF_NAME ".\artifacts\$name" ".\artifacts\$name.sha256" --draft --verify-tag --title "DearNotes $env:VERSION" --generate-notes
+          dotnet vpk upload github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:GH_TOKEN --outputDir .\artifacts\velopack --tag $env:GITHUB_REF_NAME --releaseName "DearNotes $env:VERSION" --merge
