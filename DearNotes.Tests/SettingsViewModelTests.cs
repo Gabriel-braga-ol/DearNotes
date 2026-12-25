@@ -11,7 +11,7 @@ namespace DearNotes.Tests
         {
             var settings = new AppSettings();
             var store = new RecordingSettingsStore();
-            var viewModel = new SettingsViewModel(settings, store);
+            var viewModel = CreateViewModel(settings, store);
             var changes = RecordChanges(viewModel);
 
             viewModel.DeskAlwaysOnTop = true;
@@ -25,7 +25,7 @@ namespace DearNotes.Tests
         public void DeskAlwaysOnTop_WhenUnchanged_DoesNotSave()
         {
             var store = new RecordingSettingsStore();
-            var viewModel = new SettingsViewModel(new AppSettings(), store);
+            var viewModel = CreateViewModel(new AppSettings(), store);
 
             viewModel.DeskAlwaysOnTop = false;
 
@@ -37,7 +37,7 @@ namespace DearNotes.Tests
         {
             var settings = new AppSettings();
             var store = new RecordingSettingsStore();
-            var viewModel = new SettingsViewModel(settings, store);
+            var viewModel = CreateViewModel(settings, store);
             NoteFontOption nunito = FindFont(viewModel.TitleFonts, "Nunito");
 
             viewModel.SelectedTitleFont = nunito;
@@ -52,7 +52,7 @@ namespace DearNotes.Tests
         {
             var settings = new AppSettings();
             var store = new RecordingSettingsStore();
-            var viewModel = new SettingsViewModel(settings, store);
+            var viewModel = CreateViewModel(settings, store);
             NoteFontOption kalam = FindFont(viewModel.BodyFonts, "Kalam");
 
             viewModel.SelectedBodyFont = kalam;
@@ -67,7 +67,7 @@ namespace DearNotes.Tests
         {
             var settings = new AppSettings();
             var store = new RecordingSettingsStore();
-            var viewModel = new SettingsViewModel(settings, store);
+            var viewModel = CreateViewModel(settings, store);
 
             viewModel.SelectedTitleFont = null;
             viewModel.SelectedBodyFont = new NoteFontOption("Arial", "Arial", NoteFonts.RegularWeight, 1);
@@ -83,10 +83,24 @@ namespace DearNotes.Tests
         public void SelectedFonts_ReflectCurrentSettings()
         {
             var settings = new AppSettings { TitleFont = "DM Sans", BodyFont = "Gochi Hand" };
-            var viewModel = new SettingsViewModel(settings, new RecordingSettingsStore());
+            var viewModel = CreateViewModel(settings, new RecordingSettingsStore());
 
             Assert.Equal("DM Sans", viewModel.SelectedTitleFont?.DisplayName);
             Assert.Equal("Gochi Hand", viewModel.SelectedBodyFont?.DisplayName);
+        }
+
+        private static SettingsViewModel CreateViewModel(
+            AppSettings settings,
+            RecordingSettingsStore store)
+        {
+            var backup = new BackupViewModel(
+                new FakeNotesRepository(),
+                new FakeNotesBackupStore(),
+                new FakeBackupDialogService(),
+                new RecordingDialogService(),
+                (_, _) => { });
+
+            return new SettingsViewModel(settings, store, backup);
         }
 
         private static NoteFontOption FindFont(IReadOnlyList<NoteFontOption> fonts, string name)

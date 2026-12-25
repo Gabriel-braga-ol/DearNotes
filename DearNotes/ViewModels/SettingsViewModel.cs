@@ -17,13 +17,19 @@ namespace DearNotes.ViewModels
 
         private readonly ISettingsStore store;
 
-        public SettingsViewModel(AppSettings settings, ISettingsStore store)
+        public SettingsViewModel(
+            AppSettings settings,
+            ISettingsStore store,
+            BackupViewModel backup)
         {
             this.settings = settings;
             this.store = store;
+            Backup = backup;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        public BackupViewModel Backup { get; }
 
         public IReadOnlyList<NoteFontOption> TitleFonts { get; } = NoteFonts.TitleFonts;
 

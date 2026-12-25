@@ -86,6 +86,10 @@ Todas usam a SIL Open Font License 1.1, com a licença ao lado, em `<Família>-O
 - `CircleIconButtonStyle` (`Themes/Theme.xaml`) é o botão de 32 px só com ícone, com o mesmo fundo, hover e pressionado do botão em pílula e um anel de foco do teclado; o ícone vem como conteúdo (`Path` vetorial ou glifo de `IconFontFamily`) e herda o `Foreground`.
 - O topo da lista usa **+** (`CreateNoteCommand`) e a engrenagem (`OpenSettingsCommand`), a 8 px um do outro.
 
+## Botões em pílula
+
+- `PillButtonStyle` (`Themes/Theme.xaml`) é o botão de 30 px com texto, usado na janela principal, nas Configurações e na senha do backup.
+
 ## Cor da nota e seletor de cor
 
 - Notas novas recebem uma cor da paleta automaticamente. Uma nota com cor de uma paleta anterior a mantém, sem amostra destacada, até que outra seja escolhida.

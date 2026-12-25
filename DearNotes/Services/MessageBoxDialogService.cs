@@ -52,7 +52,7 @@ namespace DearNotes.Services
             MessageBoxImage image,
             MessageBoxResult defaultResult)
         {
-            Window? owner = ResolveOwner();
+            Window? owner = DialogOwner.Resolve();
 
             // Sem janela principal (inicialização ou encerramento), o aviso aparece sem dono.
             return owner is null
@@ -69,13 +69,6 @@ namespace DearNotes.Services
                     button,
                     image,
                     defaultResult);
-        }
-
-        private static Window? ResolveOwner()
-        {
-            Window? owner = Application.Current?.MainWindow;
-
-            return owner is { IsVisible: true } ? owner : null;
         }
     }
 }

@@ -1,6 +1,6 @@
 # Persistência, criptografia e configurações
 
-Leia antes de mexer em gravação, leitura, criptografia, formato dos arquivos, configurações, log ou encerramento.
+Leia antes de mexer em gravação, leitura, criptografia, backup, formato dos arquivos, configurações, log ou encerramento.
 Um erro aqui pode tornar as notas do usuário irrecuperáveis: confira também os testes dos stores e da criptografia.
 As regras curtas ficam no [AGENTS.md](../../AGENTS.md); aqui estão os detalhes e os motivos.
 
@@ -110,6 +110,44 @@ Depois de decifrado, o conteúdo é o documento versionado:
 - Na primeira execução como DearNotes, `StorageMigration` copia `notes.json` e `desk_position.json` de `%LocalAppData%\SideNotes`, se existirem.
 - Os arquivos antigos ficam como cópia de segurança, e uma marca interna evita repetir a cópia.
 - Se a migração falhar, o aplicativo encerra sem prosseguir.
+
+## Backup protegido por senha
+
+`NotesBackupStore` (Core) grava e lê o arquivo `.dearnotes`, no local escolhido pelo usuário:
+
+```json
+{
+  "Protection": "password-aes-gcm",
+  "FormatVersion": 1,
+  "KeyDerivation": "pbkdf2-sha256",
+  "Iterations": 600000,
+  "Salt": "…",
+  "KeyId": "A1B2C3D4E5F60708",
+  "Nonce": "…",
+  "Tag": "…",
+  "Ciphertext": "…"
+}
+```
+
+- O conteúdo cifrado é o mesmo documento versionado de `notes.json`; `NotesDocumentSerializer` serve aos dois, com as mesmas validações.
+- A chave vem da senha, por `PasswordKeyProvider` (PBKDF2 com SHA-256 e salt aleatório a cada exportação), e não do DPAPI, para que o arquivo abra em outro computador. `notes.key` nunca entra no backup.
+- `Iterations` fica no arquivo para que o padrão possa aumentar sem invalidar backups antigos; a leitura recusa valores acima de 10 milhões, que prenderiam o aplicativo.
+- Senha incorreta e arquivo alterado são indistinguíveis e geram `CryptographicException`; formato desconhecido ou incompleto gera `InvalidDataException`.
+- Mudar o envelope exige nova `BackupFile.CurrentFormatVersion`, leitura da versão anterior e teste. Uma nova versão do documento também precisa continuar lendo backups antigos.
+- A gravação usa um `.tmp` trocado pelo arquivo final, para preservar um backup anterior se houver falha.
+
+### Restauração por mesclagem
+
+- `NotesMergePlan` compara pelo `Id`: notas ausentes são adicionadas e, nas repetidas, vale a de `UpdatedAt` mais recente; em caso de empate, fica a atual. Nenhuma nota é removida.
+- Não há registro de exclusões: uma nota excluída depois do backup volta ao restaurá-lo.
+- A atualização usa `Note.RestoreFrom` no objeto existente, que é compartilhado entre as janelas, e mantém a data do backup em vez de marcar uma nova alteração.
+- `NotesRepository.MergeNotes` recalcula o plano ao aplicar, pois o Desk pode editar uma nota enquanto a confirmação está aberta.
+
+### Fluxo
+
+- `BackupViewModel` conduz as duas ações, com caminho e senha pedidos por `IBackupDialogService`. A derivação da chave e o acesso ao arquivo rodam fora da thread da interface, a partir de cópias das notas.
+- A exportação só aceita a extensão `.dearnotes`, para que não seja possível sobrescrever `notes.json`.
+- A senha não é gravada nem registrada no log. `BackupPasswordWindow` a lê no code-behind porque o `PasswordBox` não permite binding.
 
 ## Configurações
 

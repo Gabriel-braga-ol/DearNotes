@@ -103,6 +103,11 @@ namespace DearNotes.Services
             return Notes.Remove(note);
         }
 
+        public void MergeNotes(IReadOnlyList<Note> backupNotes)
+        {
+            NotesMergePlan.Create(Notes, backupNotes).ApplyTo(Notes);
+        }
+
         private void OnCollectionChanged(
             object? sender,
             NotifyCollectionChangedEventArgs e)
@@ -113,9 +118,13 @@ namespace DearNotes.Services
 
         private void UpdateTrackedNotes()
         {
+            // Este método roda a cada nota adicionada; a busca em conjunto evita
+            // que restaurar um backup grande trave a interface.
+            HashSet<Note> currentNotes = Notes.ToHashSet();
+
             foreach (Note note in trackedNotes.ToArray())
             {
-                if (Notes.Contains(note)) continue;
+                if (currentNotes.Contains(note)) continue;
 
                 note.PropertyChanged -= OnNotePropertyChanged;
                 trackedNotes.Remove(note);

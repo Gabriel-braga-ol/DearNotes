@@ -100,53 +100,6 @@ TextOptions.TextRenderingMode="Grayscale"
             </Style.Triggers>
         </Style>
 
-        <ControlTemplate x:Key="PillButtonTemplate"
-                         TargetType="Button">
-            <Border x:Name="Pill"
-                    Background="{TemplateBinding Background}"
-                    CornerRadius="15"
-                    Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
-            </Border>
-
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsPressed" Value="True">
-                    <Setter TargetName="Pill"
-                            Property="Opacity"
-                            Value="0.7"/>
-                </Trigger>
-
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter TargetName="Pill"
-                            Property="Opacity"
-                            Value="0.4"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-
-        <Style x:Key="PillButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="30"/>
-            <Setter Property="Padding" Value="13,0"/>
-            <Setter Property="Background"
-                    Value="{StaticResource ActionPillBrush}"/>
-            <Setter Property="Foreground"
-                    Value="{StaticResource AppTextSecondaryBrush}"/>
-            <Setter Property="FontSize" Value="{StaticResource ButtonFontSize}"/>
-            <Setter Property="FontWeight" Value="{StaticResource ButtonFontWeight}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template"
-                    Value="{StaticResource PillButtonTemplate}"/>
-
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background"
-                            Value="{StaticResource ActionPillHoverBrush}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
         <Style x:Key="DangerPillButtonStyle" TargetType="Button">
             <Setter Property="Height" Value="30"/>
             <Setter Property="Padding" Value="13,0"/>

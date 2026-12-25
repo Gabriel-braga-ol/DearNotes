@@ -21,7 +21,7 @@ As regras curtas ficam no [AGENTS.md](../../AGENTS.md).
 | Views | `DearNotes.Views` | Layout, bindings e comportamento visual |
 | Services | `DearNotes.Services` | Arquivos, criptografia, Win32 e recursos do tema |
 
-- `MainViewModel` cuida da lista, da busca, do filtro e da seleção; `DeskViewModel`, das notas fixadas, do leque e da nota aberta no editor do Desk; `SettingsViewModel`, das Configurações.
+- `MainViewModel` cuida da lista, da busca, do filtro e da seleção; `DeskViewModel`, das notas fixadas, do leque e da nota aberta no editor do Desk; `SettingsViewModel`, das Configurações; `BackupViewModel`, da exportação e da restauração.
 - A janela do editor usa o `DeskViewModel` já existente, sem cópia própria das notas. Cada janela mantém só o próprio estado de interface.
 
 ## Papel de cada pasta
@@ -45,7 +45,7 @@ As regras curtas ficam no [AGENTS.md](../../AGENTS.md).
 
 `App.xaml.cs` é o composition root. Ele garante a instância única, trata as falhas globais, monta a criptografia, o repositório, as configurações e os ViewModels, cria as janelas e encerra os serviços.
 
-- O acesso a arquivos, telas e avisos é injetado por `INoteStore`, `IDeskPositionStore`, `ISettingsStore`, `IScreenService` e `IDialogService` (`MessageBoxDialogService` no aplicativo).
+- O acesso a arquivos, telas e avisos é injetado por `INoteStore`, `IDeskPositionStore`, `ISettingsStore`, `INotesBackupStore`, `IScreenService`, `IDialogService` (`MessageBoxDialogService` no aplicativo) e `IBackupDialogService` (arquivo e senha do backup). `DialogOwner` escolhe a janela dona dos diálogos.
 - A criptografia também: o Core define `INoteEncryption` e `IKeyProvider`, e o aplicativo fornece a chave por `DpapiKeyProvider`. Assim, os testes usam uma chave fixa e não dependem do DPAPI nem do perfil do Windows.
 - `NotesRepository` recebe a fila `NotesAutoSaver` e a forma de postar ações na interface, em vez de criá-las.
 
@@ -68,4 +68,4 @@ O aplicativo não tem pacotes externos. A única dependência externa é o xUnit
 
 - Cada arquivo de `DearNotes.Tests` leva o nome da classe ou do recurso que cobre: geometria, stores, criptografia, autosave, regras da checklist, ViewModels, fontes e ícone.
 - `FixedKeyProvider` substitui o DPAPI, e `TemporaryDirectory` isola os testes de arquivos.
-- `FakeNotesRepository`, `RecordingDialogService` e `RecordingSettingsStore` são os dublês usados nos testes de ViewModel.
+- `FakeNotesRepository`, `FakeNotesBackupStore`, `FakeBackupDialogService`, `RecordingDialogService` e `RecordingSettingsStore` são os dublês usados nos testes de ViewModel.
