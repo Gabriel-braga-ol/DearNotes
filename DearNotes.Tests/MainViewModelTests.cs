@@ -9,6 +9,20 @@ namespace DearNotes.Tests
     public sealed class MainViewModelTests
     {
         [Fact]
+        public void ShowOnlyDesk_WhenAnotherNoteIsPinned_ShowsIt()
+        {
+            var repository = new FakeNotesRepository();
+            repository.CreateNote().IsPinnedToDesk = true;
+            Note other = repository.CreateNote();
+            using var viewModel = new MainViewModel(repository, new RecordingDialogService());
+            viewModel.ShowOnlyDesk = true;
+
+            other.IsPinnedToDesk = true;
+
+            Assert.Equal(2, viewModel.VisibleNoteCount);
+        }
+
+        [Fact]
         public void SearchText_WhenMatchesTitleOrContent_FiltersVisibleNotes()
         {
             var repository = new FakeNotesRepository();

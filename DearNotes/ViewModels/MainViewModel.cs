@@ -357,13 +357,20 @@ namespace DearNotes.ViewModels
             }
         }
 
-        // Notas editadas fora da seleção (no Desk, por exemplo) entram e saem
-        // da busca na hora; a nota selecionada espera a troca de seleção.
+        // Notas alteradas fora da seleção (no Desk ou por um backup) entram e
+        // saem da busca e do filtro na hora; a nota selecionada espera a troca de seleção.
         private void OnNotePropertyChanged(
             object? sender,
             PropertyChangedEventArgs e)
         {
             if (sender is not Note note || note == noteKeptVisible) return;
+
+            if (e.PropertyName == nameof(Note.IsPinnedToDesk))
+            {
+                if (showOnlyDesk) ReevaluateFilter(note);
+
+                return;
+            }
 
             if (e.PropertyName is not (nameof(Note.Title) or nameof(Note.Content))) return;
 
