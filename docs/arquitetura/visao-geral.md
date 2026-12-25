@@ -76,6 +76,13 @@ Para lançar uma versão:
 2. Na `master` atualizada, crie e envie a tag: `git tag v1.0.0` e `git push origin v1.0.0`.
 3. Baixe o executável do rascunho, teste, revise o texto e publique a release no GitHub.
 
+## Site
+
+- `site/` é a landing page, sem framework nem build. `.github/workflows/pages.yml` a publica no GitHub Pages quando a pasta muda na `master`.
+- As fontes em `site/assets/fonts` são subconjuntos em WOFF2 das de `DearNotes/Fonts`, com as licenças ao lado.
+- A versão aparece na chamada final e nos comandos da dúvida sobre o aviso do Windows: atualize-a a cada release.
+- Os recursos descritos no site devem seguir o README.
+
 ## Testes
 
 - Cada arquivo de `DearNotes.Tests` leva o nome da classe ou do recurso que cobre: geometria, stores, criptografia, autosave, regras da checklist, ViewModels, fontes e ícone.

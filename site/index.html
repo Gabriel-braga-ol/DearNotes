@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DearNotes: suas notas, na borda da tela do Windows</title>
+  <meta name="description" content="Notas estilo post-it para Windows, fixadas na lateral da tela. Grátis, de código aberto, sem conta e sem nuvem.">
+  <meta name="theme-color" content="#FBF5EA">
+
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icone-180.png">
+
+  <!-- As redes sociais exigem endereços completos aqui; ajuste se a página mudar de lugar. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="DearNotes">
+  <meta property="og:title" content="DearNotes: suas notas, na borda da tela">
+  <meta property="og:description" content="Notas estilo post-it para Windows, fixadas na lateral da tela. Grátis, de código aberto, sem conta e sem nuvem.">
+  <meta property="og:url" content="https://gabriel-braga-ol.github.io/DearNotes/">
+  <meta property="og:image" content="https://gabriel-braga-ol.github.io/DearNotes/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Notas coloridas saindo pela borda direita, ao lado do nome DearNotes">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="assets/fonts/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="pagina.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo-linha">
+      <a class="marca" href="#inicio">
+        <img src="assets/img/logo.svg" width="34" height="34" alt="">
+        <span>DearNotes</span>
+      </a>
+
+      <nav class="topo-links" aria-label="Principal">
+        <a href="#recursos">Recursos</a>
+        <a href="#privacidade">Privacidade</a>
+        <a href="#duvidas">Dúvidas</a>
+        <a href="https://github.com/Gabriel-braga-ol/DearNotes">GitHub</a>
+      </nav>
+
+      <a class="botao botao-principal botao-menor" href="https://github.com/Gabriel-braga-ol/DearNotes/releases/latest">Baixar grátis</a>
+
+      <details class="menu">
+        <summary aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </summary>
+        <nav aria-label="Principal, no celular">
+          <a href="#recursos">Recursos</a>
+          <a href="#privacidade">Privacidade</a>
+          <a href="#duvidas">Dúvidas</a>
+          <a href="https://github.com/Gabriel-braga-ol/DearNotes">GitHub</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <section class="hero" id="inicio">
+      <div class="leque-borda" aria-hidden="true">
+        <span style="--cor: var(--lilas); --sai: 150px">regar as plantas</span>
+        <span style="--cor: var(--menta); --sai: 118px">pão e café</span>
+        <span style="--cor: var(--amarelo); --sai: 196px">ligar para a vó</span>
+        <span style="--cor: var(--azul); --sai: 132px">livro novo</span>
+        <span style="--cor: var(--coral); --sai: 164px">treino às 7h</span>
+      </div>
+
+      <div class="hero-texto">
+        <h1>Suas notas, na&nbsp;borda da&nbsp;tela.</h1>
+        <p class="hero-sub">Fixe as notas importantes na lateral do Windows. Aproxime o mouse e elas se abrem em leque.</p>
+
+        <div class="botoes">
+          <a class="botao botao-principal" href="https://github.com/Gabriel-braga-ol/DearNotes/releases/latest">Baixar para Windows</a>
+          <a class="botao botao-simples" href="https://github.com/Gabriel-braga-ol/DearNotes">Ver o código</a>
+        </div>
+
+        <p class="aviso-celular">O DearNotes é um app para Windows. Abra esta página no computador para baixar.</p>
+        <p class="apoio">Grátis · Código&nbsp;aberto · Windows&nbsp;64&nbsp;bits · Sem&nbsp;instalador</p>
+      </div>
+
+      <figure class="monitor">
+        <div class="monitor-tela">
+          <!-- Quem prefere menos movimento, ou está no celular, recebe primeiro a imagem parada. -->
+          <picture id="demo">
+            <source media="(prefers-reduced-motion: reduce), (max-width: 640px)" srcset="assets/img/demo-parada.webp" type="image/webp">
+            <img src="assets/img/demo.gif" width="1000" height="475"
+                 alt="O DearNotes em uso: a janela principal com a lista de notas e, na borda direita da tela, o leque com as notas fixadas.">
+          </picture>
+        </div>
+        <div class="monitor-pe" aria-hidden="true"></div>
+        <button class="demo-botao" type="button" hidden>Pausar demonstração</button>
+      </figure>
+
+      <p class="sem-conta">Sem conta · Sem nuvem</p>
+    </section>
+
+    <p class="faixa">
+      O DearNotes é código aberto, sob licença MIT.
+      <a href="https://github.com/Gabriel-braga-ol/DearNotes">Ver no GitHub</a>
+    </p>
+
+    <section class="secao" id="recursos">
+      <div class="abertura">
+        <h2>Some quando você trabalha. Volta quando você precisa.</h2>
+        <p>O Desk é o cantinho das notas fixadas. Ele tem três momentos.</p>
+      </div>
+
+      <ol class="passos">
+        <li>
+          <div class="mini" aria-hidden="true">
+            <i class="mini-janela"></i>
+            <div class="faixa-desk">
+              <b style="--cor: var(--menta)"></b><b style="--cor: var(--amarelo)"></b><b style="--cor: var(--coral)"></b><b style="--cor: var(--azul)"></b><b style="--cor: var(--lilas)"></b>
+            </div>
+          </div>
+          <h3>Recolhido</h3>
+          <p>Uma faixa fina na borda, com uma pílula na cor de cada nota fixada.</p>
+        </li>
+        <li>
+          <div class="mini" aria-hidden="true">
+            <i class="mini-janela"></i>
+            <div class="mini-abas">
+              <b style="--cor: var(--menta)">Casa</b><b style="--cor: var(--amarelo)">Hoje</b><b style="--cor: var(--coral)">Praia</b><b style="--cor: var(--azul)">Livros</b>
+            </div>
+            <svg class="mini-cursor" style="right: 40px; top: 47%" viewBox="0 0 16 22" width="18" height="25"><path d="M1 1v16l4-4 3 7 3-1.3-3-7h6z" fill="#fff" stroke="#2B2923" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Aproxime o mouse</h3>
+          <p>O leque se abre e cada nota mostra uma aba com o nome.</p>
+        </li>
+        <li>
+          <div class="mini" aria-hidden="true">
+            <i class="mini-janela"></i>
+            <div class="mini-abas">
+              <b style="--cor: var(--menta)">Casa</b><b class="mini-carta" style="--cor: var(--amarelo)">Hoje<em>ligar para Ana<br>pagar a luz</em></b><b style="--cor: var(--coral)">Praia</b><b style="--cor: var(--azul)">Livros</b>
+            </div>
+            <svg class="mini-cursor" style="right: 48px; top: 40%" viewBox="0 0 16 22" width="18" height="25"><path d="M1 1v16l4-4 3 7 3-1.3-3-7h6z" fill="#fff" stroke="#2B2923" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Escolha uma nota</h3>
+          <p>Passe sobre a aba para ver. Clique para editar.</p>
+        </li>
+      </ol>
+
+      <div class="teste">
+        <div class="teste-texto">
+          <h3>Experimente aqui</h3>
+          <p class="so-mouse">Leve o mouse até a faixa na borda direita. Pelo teclado, use Tab, Enter, as setas e Esc.</p>
+          <p class="so-toque">Toque na faixa da borda direita, depois em uma aba. Toque de novo para editar.</p>
+        </div>
+
+        <div class="palco" id="palco" role="group" aria-label="Exemplo interativo do Desk">
+          <div class="palco-janela" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+          <div class="desk" id="desk">
+            <button class="faixa-desk" id="desk-faixa" type="button" aria-expanded="false" aria-controls="desk-cartas" aria-label="Abrir as notas fixadas"></button>
+            <div class="cartas" id="desk-cartas">
+              <button type="button" class="carta" style="--cor: var(--menta); --i: 0"><span class="aba" aria-hidden="true">Mercado</span><strong>Mercado</strong><span class="corpo">maçã, pão, ovos
+café em grão</span></button>
+              <button type="button" class="carta" style="--cor: var(--amarelo); --i: 1"><span class="aba" aria-hidden="true">Hoje</span><strong>Hoje</strong><span class="corpo">responder a Ana
+pagar a internet
+regar as plantas</span></button>
+              <button type="button" class="carta" style="--cor: var(--coral); --i: 2"><span class="aba" aria-hidden="true">Viagem</span><strong>Viagem</strong><span class="corpo">carregador
+protetor solar
+reservar o ônibus</span></button>
+              <button type="button" class="carta" style="--cor: var(--azul); --i: 3"><span class="aba" aria-hidden="true">Livros</span><strong>Livros</strong><span class="corpo">Torto Arado
+A Hora da Estrela</span></button>
+              <button type="button" class="carta" style="--cor: var(--lilas); --i: 4"><span class="aba" aria-hidden="true">Ideias</span><strong>Ideias</strong><span class="corpo">presente feito à mão
+jantar no sábado</span></button>
+            </div>
+          </div>
+
+          <div class="editor" id="editor" role="dialog" aria-label="Editar nota do exemplo" hidden>
+            <div class="editor-topo">
+              <input id="editor-titulo" aria-label="Título da nota" maxlength="24" autocomplete="off">
+              <button type="button" id="editor-fechar" aria-label="Fechar nota">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <textarea id="editor-texto" aria-label="Texto da nota" rows="5" spellcheck="false"></textarea>
+            <p>É só um exemplo: nada fica salvo aqui.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao texto-solto">
+      <div class="texto-solto-lista">
+        <h2>Mais que texto solto</h2>
+        <dl>
+          <dt>Listas que você risca</dt>
+          <dd>Digite <kbd>[]</kbd> e um espaço no início da linha. A caixa aparece, e é só clicar para marcar.</dd>
+          <dt>Uma cor por nota</dt>
+          <dd>São seis cores. A mesma cor aparece na lista, na pílula e na carta, então dá para achar a nota de relance.</dd>
+          <dt>A letra do seu jeito</dt>
+          <dd>Escolha uma fonte para os títulos e outra para o texto. A mudança vale na hora, em todas as notas.</dd>
+        </dl>
+      </div>
+
+      <form class="nota-viva" aria-label="Exemplo de nota com lista, cores e fontes">
+        <div class="folha">
+          <h3>Mudança</h3>
+          <label><input type="checkbox" checked><span>separar os livros</span></label>
+          <label><input type="checkbox" checked><span>avisar o síndico</span></label>
+          <label><input type="checkbox"><span>comprar caixas</span></label>
+          <label><input type="checkbox"><span>trocar o endereço</span></label>
+        </div>
+        <div class="ajustes">
+          <fieldset class="cores">
+            <legend>Cor</legend>
+            <label style="--cor: var(--menta)"><input type="radio" name="cor" value="menta" aria-label="Menta"></label>
+            <label style="--cor: var(--amarelo)"><input type="radio" name="cor" value="amarelo" aria-label="Amarelo"></label>
+            <label style="--cor: var(--coral)"><input type="radio" name="cor" value="coral" aria-label="Coral"></label>
+            <label style="--cor: var(--azul)"><input type="radio" name="cor" value="azul" aria-label="Azul" checked></label>
+            <label style="--cor: var(--lilas)"><input type="radio" name="cor" value="lilas" aria-label="Lilás"></label>
+            <label style="--cor: var(--rosa)"><input type="radio" name="cor" value="rosa" aria-label="Rosa"></label>
+          </fieldset>
+          <fieldset class="letras">
+            <legend>Fonte do texto</legend>
+            <label><input type="radio" name="letra" value="patrick" checked><span>Patrick Hand</span></label>
+            <label><input type="radio" name="letra" value="kalam"><span>Kalam</span></label>
+          </fieldset>
+        </div>
+      </form>
+    </section>
+
+    <section class="secao janela">
+      <div class="abertura">
+        <h2>Tudo em uma janela</h2>
+        <p>Fixadas ou não, todas as suas notas ficam aqui.</p>
+      </div>
+      <picture>
+        <source media="(max-width: 640px)" srcset="assets/img/janela-lista.webp" width="330" height="503">
+        <img src="assets/img/janela.webp" width="1056" height="716" loading="lazy"
+             alt="Janela principal do DearNotes: à esquerda, a busca, os filtros Todas e No Desk e a lista de notas; à direita, a nota Faculdade aberta, com duas caixas de checklist.">
+      </picture>
+      <ul class="legendas">
+        <li><strong>Busque</strong> por título ou por qualquer palavra do texto.</li>
+        <li><strong>Filtre</strong> para ver só as notas que estão no Desk.</li>
+        <li><strong>Escreva</strong> e pronto: o app salva enquanto você digita.</li>
+      </ul>
+    </section>
+
+    <section class="secao backup">
+      <div class="backup-texto">
+        <h2>Leve suas notas para outro PC</h2>
+        <p>Exporte tudo para um arquivo <code>.dearnotes</code>, protegido pela senha que você escolher. No outro computador, abra o DearNotes e restaure.</p>
+        <p>Restaurar junta as notas do arquivo com as que já estão lá e não apaga nenhuma. Se a mesma nota existir nos dois, fica a que foi alterada por último.</p>
+        <p class="observacao"><strong>É um backup manual, não sincronização.</strong> O que você escrever depois só vai para o outro PC em um novo backup.</p>
+      </div>
+      <div class="viagem" role="img" aria-label="As notas de um computador vão para um arquivo .dearnotes com senha e, dele, para outro computador, onde se juntam às que já existem.">
+        <div class="pc"><i style="--cor: var(--menta)"></i><i style="--cor: var(--coral)"></i><i style="--cor: var(--lilas)"></i></div>
+        <div class="arquivo">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="11" width="14" height="9" rx="2.5" fill="currentColor"/></svg>
+          <span>notas<wbr>.dearnotes</span>
+        </div>
+        <div class="pc"><i style="--cor: var(--azul)"></i><i style="--cor: var(--menta)"></i><i style="--cor: var(--coral)"></i><i style="--cor: var(--lilas)"></i></div>
+      </div>
+    </section>
+
+    <section class="secao" id="privacidade">
+      <div class="folha-grande">
+        <h2>Suas notas são suas</h2>
+        <p class="folha-frase">Elas ficam no seu computador. Não há conta para criar nem nuvem para onde mandar.</p>
+        <div class="folha-detalhes">
+          <p><strong>Cifradas no disco.</strong> O arquivo de notas usa AES-GCM de 256 bits. Quem abrir o arquivo não consegue ler o que você escreveu.</p>
+          <p><strong>Chave ligada a você.</strong> A chave que abre as notas é protegida pela sua conta do Windows.</p>
+          <p><strong>Código à vista.</strong> Dá para conferir como tudo isso é feito <a href="https://github.com/Gabriel-braga-ol/DearNotes">no repositório</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao duvidas" id="duvidas">
+      <h2>Dúvidas</h2>
+      <div class="perguntas">
+        <details>
+          <summary>É grátis mesmo?</summary>
+          <p>Sim. O app é gratuito e o código é aberto, sob a <a href="https://github.com/Gabriel-braga-ol/DearNotes/blob/master/LICENSE">licença MIT</a>.</p>
+        </details>
+        <details>
+          <summary>Preciso instalar o .NET?</summary>
+          <p>Não. O que o app precisa já vem dentro do executável. Baixe, coloque em uma pasta de sua preferência e abra.</p>
+        </details>
+        <details>
+          <summary>Por que o Windows mostra um aviso ao abrir?</summary>
+          <p>Porque o executável ainda não é assinado digitalmente, e o SmartScreen avisa quando não reconhece quem fez o arquivo.</p>
+          <p>Antes de abrir, você pode conferir se o download é o original:</p>
+          <ol>
+            <li>Na <a href="https://github.com/Gabriel-braga-ol/DearNotes/releases/latest">página da versão</a>, baixe também o arquivo que termina em <code>.sha256</code>.</li>
+            <li>Abra o PowerShell na pasta dos downloads e execute:
+              <pre tabindex="0"><code>Get-FileHash .\DearNotes-1.0.0-win-x64.exe
+Get-Content .\DearNotes-1.0.0-win-x64.exe.sha256</code></pre></li>
+            <li>Compare os dois códigos. Eles devem ser iguais; maiúsculas e minúsculas não importam.</li>
+          </ol>
+          <p>Se forem diferentes, não abra o arquivo e baixe de novo.</p>
+        </details>
+        <details>
+          <summary>Funciona com mais de um monitor?</summary>
+          <p>Sim. O Desk fica em um monitor por vez, e você escolhe qual: arraste-o com o botão direito do mouse para a tela, o lado e a altura que quiser. Ele lembra a posição ao reabrir.</p>
+        </details>
+        <details>
+          <summary>Quantas notas posso fixar?</summary>
+          <p>Quantas quiser. O leque mostra até oito por vez; use a roda do mouse ou o bloco <strong>+N mais</strong> para ver as próximas.</p>
+        </details>
+        <details>
+          <summary>Onde ficam minhas notas?</summary>
+          <p>Na pasta <code>%LocalAppData%\DearNotes</code>, no seu computador. Para guardar uma cópia, prefira o backup do próprio app: copiar só o arquivo de notas, sem a chave, não adianta.</p>
+        </details>
+        <details>
+          <summary>Como passo as notas para outro computador?</summary>
+          <p>Em <strong>Configurações &gt; Backup</strong>, clique em <strong>Exportar</strong> e escolha uma senha de pelo menos 8 caracteres. Leve o arquivo <code>.dearnotes</code> para o outro computador e use <strong>Restaurar</strong>.</p>
+          <p>Notas que você excluiu depois do backup voltam ao restaurar.</p>
+        </details>
+        <details>
+          <summary>E se eu esquecer a senha do backup?</summary>
+          <p>Sem a senha, aquele backup não pode ser aberto por ninguém. Se as notas ainda estiverem no computador, exporte outro com uma senha nova.</p>
+        </details>
+        <details>
+          <summary>Quais são os atalhos?</summary>
+          <dl class="atalhos">
+            <div><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Salva na hora, na janela principal</dd></div>
+            <div><dt><kbd>[]</kbd> <kbd>Espaço</kbd></dt><dd>Cria um item de checklist no início da linha</dd></div>
+            <div><dt><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd></dt><dd>Transforma as linhas selecionadas em itens, ou de volta em texto</dd></div>
+            <div><dt><kbd>Ctrl</kbd> <kbd>Enter</kbd></dt><dd>Marca ou desmarca o item</dd></div>
+            <div><dt><kbd>Delete</kbd></dt><dd>Exclui a nota selecionada na lista, com confirmação</dd></div>
+            <div><dt><kbd>Enter</kbd> ou <kbd>Espaço</kbd></dt><dd>Abre o leque e, em uma carta, abre a nota</dd></div>
+            <div><dt><kbd>Tab</kbd> ou setas</dt><dd>Percorre as cartas do leque</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Recolhe o leque ou fecha a nota do Desk</dd></div>
+          </dl>
+        </details>
+        <details>
+          <summary>Como atualizo o app?</summary>
+          <p>Feche o DearNotes, baixe a versão nova e troque o executável. As notas ficam em outra pasta e continuam lá.</p>
+        </details>
+        <details>
+          <summary>Tem para Mac, Linux ou celular?</summary>
+          <p>Por enquanto, só para Windows de 64 bits.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="final-texto">
+        <h2>Deixe suas notas por&nbsp;perto.</h2>
+        <a class="botao botao-principal" href="https://github.com/Gabriel-braga-ol/DearNotes/releases/latest">Baixar para Windows</a>
+        <p class="versao">Versão 1.0.0 · Windows 64 bits</p>
+        <ul>
+          <li>Grátis</li>
+          <li>Sem conta</li>
+          <li>Código aberto</li>
+        </ul>
+        <p class="aviso-celular">O DearNotes é um app para Windows. Abra esta página no computador para baixar.</p>
+      </div>
+      <div class="final-notas" aria-hidden="true">
+        <span style="--cor: var(--lilas)"></span>
+        <span style="--cor: var(--amarelo)">até já!</span>
+        <span style="--cor: var(--coral)"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <nav aria-label="Rodapé">
+      <a href="https://github.com/Gabriel-braga-ol/DearNotes">GitHub</a>
+      <a href="https://github.com/Gabriel-braga-ol/DearNotes/releases">Releases</a>
+      <a href="https://github.com/Gabriel-braga-ol/DearNotes/issues">Reportar problema</a>
+      <a href="https://github.com/Gabriel-braga-ol/DearNotes/blob/master/LICENSE">Licença MIT</a>
+    </nav>
+    <p>Feito por Gabriel Braga</p>
+  </footer>
+</body>
+</html>
