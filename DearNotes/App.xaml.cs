@@ -108,7 +108,17 @@ namespace DearNotes
 
             var windowFrameService = new WindowFrameService();
 
-            var settingsViewModel = new SettingsViewModel(settings, settingsStore);
+            var backupViewModel = new BackupViewModel(
+                notesRepository,
+                new NotesBackupStore(),
+                new BackupDialogService(),
+                dialogService,
+                AppLogger.LogError);
+
+            var settingsViewModel = new SettingsViewModel(
+                settings,
+                settingsStore,
+                backupViewModel);
 
             MainWindow window = new MainWindow(
                 viewModel,

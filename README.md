@@ -22,6 +22,7 @@ Aplicativo de notas para Windows, feito em **C# com WPF (.NET 10)**, com salvame
 - Opção de manter o Desk por cima dos outros aplicativos.
 - Escolha das fontes dos títulos e do texto, aplicada na hora.
 - Uso do Desk pelo teclado, com foco visível e descrições para leitores de tela.
+- Backup protegido por senha, que pode ser restaurado em outro computador.
 - Confirmação antes de excluir e aviso quando não é possível salvar.
 
 ## Como executar
@@ -77,6 +78,16 @@ Clique em **+** para criar uma nota e escreva no painel à direita. No topo do e
 
 Recolhido, o Desk é uma faixa fina na borda da tela, com uma pílula na cor de cada nota fixada. Aproxime o ponteiro para abrir o leque, passe sobre uma aba para ver a nota e clique nela para editar. O **+** cria uma nota já fixada; com mais de oito notas, o bloco **+N mais** mostra as próximas. Os detalhes estão em [Desk, janelas e monitores](docs/arquitetura/desk.md).
 
+### Backup
+
+Em **Configurações > Backup**, **Exportar** grava todas as notas em um arquivo `.dearnotes`, protegido por uma senha de pelo menos 8 caracteres. **Restaurar** mescla o arquivo às notas atuais:
+
+- Notas que não estão no computador são adicionadas, inclusive as que você excluiu depois do backup.
+- Se a mesma nota existe nos dois lugares, fica a versão alterada por último.
+- Nenhuma nota do computador é apagada.
+
+Guarde a senha: sem ela, o backup não pode ser aberto.
+
 ## Onde ficam os dados
 
 Tudo fica no seu computador, em `%LocalAppData%\DearNotes`:
@@ -91,7 +102,7 @@ Tudo fica no seu computador, em `%LocalAppData%\DearNotes`:
 | `logs\app.log` | Registro de falhas, sem título nem conteúdo das notas |
 
 > [!IMPORTANT]
-> Em qualquer backup, copie `notes.json` e `notes.key` **juntos**: sem a chave, as notas não podem ser recuperadas. A chave só abre na mesma conta do Windows; recriar o perfil ou reinstalar o sistema também pode invalidá-la.
+> Para guardar uma cópia ou trocar de computador, use o [backup](#backup). Se copiar os arquivos à mão, leve `notes.json` e `notes.key` **juntos**: sem a chave, as notas não podem ser recuperadas. A chave só abre na mesma conta do Windows; recriar o perfil ou reinstalar o sistema também pode invalidá-la.
 
 ## Destaques técnicos
 
@@ -104,7 +115,6 @@ Tudo fica no seu computador, em `%LocalAppData%\DearNotes`:
 
 ## Próximas etapas
 
-- [ ] Exportar as notas em um backup protegido por senha, que possa ser restaurado em outro computador.
 - [ ] Preparar a distribuição pública: publicação `self-contained`, instalador com atualização e executável assinado.
 - [ ] Avaliar a troca do `notes.json` por SQLite quando surgirem histórico de versões, anexos, busca em grande volume ou sincronização, sem perder a criptografia.
 

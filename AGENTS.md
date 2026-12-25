@@ -48,7 +48,7 @@ O papel de cada pasta está em [visao-geral.md](docs/arquitetura/visao-geral.md)
 | [tipografia-e-tema.md](docs/arquitetura/tipografia-e-tema.md) | Fontes, tamanhos, cores, ícones, botões circulares e seletor de cor |
 | [desk.md](docs/arquitetura/desk.md) | Baralho, leque, editor do Desk, moldura das janelas, Win32, monitores e DPI |
 | [editor-e-checklist.md](docs/arquitetura/editor-e-checklist.md) | Lista e editor da janela principal, checklist, esmaecimento, busca e conversores |
-| [persistencia.md](docs/arquitetura/persistencia.md) | Repositório, autosave, criptografia, formatos, configurações, falhas e log |
+| [persistencia.md](docs/arquitetura/persistencia.md) | Repositório, autosave, criptografia, formatos, backup, configurações, falhas e log |
 
 ## Regras de arquitetura
 
@@ -68,7 +68,7 @@ O papel de cada pasta está em [visao-geral.md](docs/arquitetura/visao-geral.md)
 - **`Note` por referência:** não clone notas para editar; as janelas compartilham os mesmos objetos.
 - **Autosave:** grave em segundo plano, a partir de um snapshot imutável, nunca na thread da interface.
 - **Persistência isolada:** só `Services` lê ou grava arquivos, com caminhos de `AppPaths`.
-- **Criptografia:** nunca grave notas em texto puro, nem ignore a validação de integridade para "recuperar" um arquivo. Sem `notes.key`, as notas são irrecuperáveis.
+- **Criptografia:** nunca grave notas em texto puro, nem ignore a validação de integridade para "recuperar" um arquivo. Sem `notes.key`, só um backup com senha recupera as notas.
 - **Falhas:** nunca ignore uma falha de IO. Se a chave ou a integridade falhar na abertura, encerre **sem sobrescrever** `notes.json`; se a gravação falhar, avise e preserve os dados em memória.
 - **Log:** nunca registre título, conteúdo de notas, chaves ou nonces.
 - **Formatos:** mudar o envelope ou o documento exige nova versão, migração, teste com o formato anterior e `persistencia.md` atualizado. Mudar nome ou pasta exige migração que preserve os originais.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using DearNotes.Models;
@@ -42,6 +43,11 @@ namespace DearNotes.Tests
         public bool RemoveNote(Note note)
         {
             return Notes.Remove(note);
+        }
+
+        public void MergeNotes(IReadOnlyList<Note> backupNotes)
+        {
+            NotesMergePlan.Create(Notes, backupNotes).ApplyTo(Notes);
         }
 
         public void SavePendingChanges()

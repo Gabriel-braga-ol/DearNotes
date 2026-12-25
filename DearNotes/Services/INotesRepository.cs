@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using DearNotes.Models;
@@ -22,6 +23,11 @@ namespace DearNotes.Services
         Note CreateNote();
 
         bool RemoveNote(Note note);
+
+        /// <summary>
+        /// Mescla as notas de um backup às atuais, sem remover nenhuma.
+        /// </summary>
+        void MergeNotes(IReadOnlyList<Note> backupNotes);
 
         void SavePendingChanges();
 

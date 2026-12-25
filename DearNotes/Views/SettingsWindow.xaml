@@ -210,6 +210,7 @@ TextOptions.TextRenderingMode="Grayscale"
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- Barra de arraste e fechamento. -->
@@ -321,6 +322,50 @@ TextOptions.TextRenderingMode="Grayscale"
                                          Tag="- comprar pão e café"
                                          AutomationProperties.Name="Fonte do texto"/>
                             </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- Backup. -->
+                <StackPanel Grid.Row="3" Margin="0,22,0,0">
+                    <TextBlock Text="BACKUP" Style="{StaticResource SectionLabelStyle}"/>
+
+                    <Border Style="{StaticResource SettingsCardStyle}" Padding="16,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,16,0"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Backup protegido por senha"
+                                           FontSize="{StaticResource SettingsSectionFontSize}"
+                                           FontWeight="{StaticResource ButtonFontWeight}"
+                                           Foreground="{StaticResource AppTextPrimaryBrush}"
+                                           TextWrapping="Wrap"/>
+                                <TextBlock Text="Pode ser aberto em outro computador. Restaurar não apaga nenhuma nota."
+                                           Margin="0,3,0,0"
+                                           FontSize="{StaticResource HintFontSize}"
+                                           Foreground="{StaticResource AppTextMutedBrush}"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="1"
+                                    Content="Exportar…"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Exportar backup"
+                                    Command="{Binding Backup.ExportCommand}"
+                                    Style="{StaticResource PillButtonStyle}"/>
+                            <Button Grid.Column="2"
+                                    Content="Restaurar…"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Restaurar backup"
+                                    Command="{Binding Backup.RestoreCommand}"
+                                    Style="{StaticResource PillButtonStyle}"/>
                         </Grid>
                     </Border>
                 </StackPanel>

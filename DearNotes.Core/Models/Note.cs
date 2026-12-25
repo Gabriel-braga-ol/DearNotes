@@ -110,6 +110,27 @@ namespace DearNotes.Models
                 updatedAt);
         }
 
+        /// <summary>
+        /// Recebe o conteúdo de outra versão da mesma nota, com a data dela. O
+        /// objeto continua o mesmo, pois as janelas o compartilham por referência.
+        /// </summary>
+        public void RestoreFrom(Note version)
+        {
+            ArgumentNullException.ThrowIfNull(version);
+
+            title = version.title;
+            content = version.content;
+            color = version.color;
+            isPinnedToDesk = version.isPinnedToDesk;
+            updatedAt = version.updatedAt;
+
+            Notify(nameof(UpdatedAt));
+            Notify(nameof(Title));
+            Notify(nameof(Content));
+            Notify(nameof(Color));
+            Notify(nameof(IsPinnedToDesk));
+        }
+
         private void Touch()
         {
             updatedAt = DateTimeOffset.UtcNow;
