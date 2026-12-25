@@ -82,7 +82,7 @@
         </div>
 
         <p class="aviso-celular">O DearNotes é um app para Windows. Abra esta página no computador para baixar.</p>
-        <p class="apoio">Grátis · Código&nbsp;aberto · Windows&nbsp;64&nbsp;bits · Sem&nbsp;instalador</p>
+        <p class="apoio">Grátis · Código&nbsp;aberto · Windows&nbsp;64&nbsp;bits</p>
       </div>
 
       <figure class="monitor">
@@ -283,18 +283,23 @@ jantar no sábado</span></button>
           <p>Sim. O app é gratuito e o código é aberto, sob a <a href="https://github.com/Gabriel-braga-ol/DearNotes/blob/master/LICENSE">licença MIT</a>.</p>
         </details>
         <details>
+          <summary>Qual arquivo eu baixo?</summary>
+          <p>Na <a href="https://github.com/Gabriel-braga-ol/DearNotes/releases/latest">página da versão</a>, prefira o instalador, <code>GabrielBraga.DearNotes-win-Setup.exe</code>. Ele cria os atalhos, não pede administrador e mantém o app atualizado.</p>
+          <p>Se não quiser instalar, baixe o executável avulso, <code>DearNotes-1.1.0-win-x64.exe</code>, e abra de qualquer pasta. Os outros arquivos são usados pela atualização e pela conferência.</p>
+        </details>
+        <details>
           <summary>Preciso instalar o .NET?</summary>
-          <p>Não. O que o app precisa já vem dentro do executável. Baixe, coloque em uma pasta de sua preferência e abra.</p>
+          <p>Não. O que o app precisa já vem junto.</p>
         </details>
         <details>
           <summary>Por que o Windows mostra um aviso ao abrir?</summary>
-          <p>Porque o executável ainda não é assinado digitalmente, e o SmartScreen avisa quando não reconhece quem fez o arquivo.</p>
+          <p>Porque o app ainda não é assinado digitalmente, e o SmartScreen avisa quando não reconhece quem fez o arquivo.</p>
           <p>Antes de abrir, você pode conferir se o download é o original:</p>
           <ol>
-            <li>Na <a href="https://github.com/Gabriel-braga-ol/DearNotes/releases/latest">página da versão</a>, baixe também o arquivo que termina em <code>.sha256</code>.</li>
-            <li>Abra o PowerShell na pasta dos downloads e execute:
-              <pre tabindex="0"><code>Get-FileHash .\DearNotes-1.0.0-win-x64.exe
-Get-Content .\DearNotes-1.0.0-win-x64.exe.sha256</code></pre></li>
+            <li>Na <a href="https://github.com/Gabriel-braga-ol/DearNotes/releases/latest">página da versão</a>, baixe também o arquivo de mesmo nome que termina em <code>.sha256</code>.</li>
+            <li>Abra o PowerShell na pasta dos downloads e execute, no caso do instalador:
+              <pre tabindex="0"><code>Get-FileHash .\GabrielBraga.DearNotes-win-Setup.exe
+Get-Content .\GabrielBraga.DearNotes-win-Setup.exe.sha256</code></pre></li>
             <li>Compare os dois códigos. Eles devem ser iguais; maiúsculas e minúsculas não importam.</li>
           </ol>
           <p>Se forem diferentes, não abra o arquivo e baixe de novo.</p>
@@ -335,7 +340,9 @@ Get-Content .\DearNotes-1.0.0-win-x64.exe.sha256</code></pre></li>
         </details>
         <details>
           <summary>Como atualizo o app?</summary>
-          <p>Feche o DearNotes, baixe a versão nova e troque o executável. As notas ficam em outra pasta e continuam lá.</p>
+          <p>Se você usou o instalador, o app consulta o GitHub ao abrir e baixa a versão nova sozinho. Ela é instalada quando você fecha o app ou clica em <strong>Reiniciar e atualizar</strong>. Nenhuma nota é enviada.</p>
+          <p>O executável avulso não acessa a internet: feche o DearNotes, baixe a versão nova e troque o arquivo.</p>
+          <p>Nos dois casos, as notas ficam em outra pasta e continuam lá.</p>
         </details>
         <details>
           <summary>Tem para Mac, Linux ou celular?</summary>
@@ -348,7 +355,7 @@ Get-Content .\DearNotes-1.0.0-win-x64.exe.sha256</code></pre></li>
       <div class="final-texto">
         <h2>Deixe suas notas por&nbsp;perto.</h2>
         <a class="botao botao-principal" href="https://github.com/Gabriel-braga-ol/DearNotes/releases/latest">Baixar para Windows</a>
-        <p class="versao">Versão 1.0.0 · Windows 64 bits</p>
+        <p class="versao">Versão 1.1.0 · Windows 64 bits</p>
         <ul>
           <li>Grátis</li>
           <li>Sem conta</li>

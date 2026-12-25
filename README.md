@@ -33,14 +33,14 @@ Para Windows de 64 bits (x64), sem precisar instalar o .NET, na [página de rele
 
 | Opção | Arquivo | Atualização |
 | --- | --- | --- |
-| Instalador (a partir da versão seguinte à 1.0.0) | `GabrielBraga.DearNotes-win-Setup.exe` | Automática |
+| Instalador (recomendado) | `GabrielBraga.DearNotes-win-Setup.exe` | Automática |
 | Executável avulso | `DearNotes-<versão>-win-x64.exe` | Feche o aplicativo e troque o arquivo |
 
 O instalador não pede administrador e cria atalhos no Menu Iniciar e na área de trabalho. Ao abrir, o aplicativo instalado consulta o GitHub e baixa a versão nova, se houver; nenhuma nota é enviada. Ela é instalada quando você fecha o aplicativo ou clica em **Reiniciar e atualizar**. O executável avulso não acessa a internet.
 
 As duas opções usam as mesmas notas, que ficam em outra pasta: atualizar ou desinstalar não as apaga.
 
-Os arquivos ainda não são assinados, então o Windows pode mostrar um aviso do SmartScreen. Para conferir o executável avulso antes de abrir, compare o resultado de `Get-FileHash` com o `.sha256` da mesma release.
+Os arquivos ainda não são assinados, então o Windows pode mostrar um aviso do SmartScreen. Para conferir o arquivo antes de abrir, compare o resultado de `Get-FileHash` com o `.sha256` de mesmo nome na release.
 
 ## Executar pelo código
 

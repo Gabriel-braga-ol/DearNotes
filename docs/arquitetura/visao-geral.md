@@ -78,7 +78,7 @@ A única dependência externa do aplicativo é o **Velopack** (MIT, sem dependê
 - A versão fica só em `Version`, no `DearNotes.csproj`, e segue o versionamento semântico.
 - `Properties/PublishProfiles/win-x64.pubxml` gera o executável avulso, um arquivo único com o .NET incluído, em `artifacts/publish/` (fora do Git). O WPF não aceita trimming, por isso o arquivo tem cerca de 65 MB.
 - `win-x64-instalador.pubxml` gera uma pasta com arquivos separados, em `artifacts/instalador/`. Assim a atualização baixa só as diferenças, em geral bem menores que o pacote completo de cerca de 70 MB.
-- `.github/workflows/release.yml` roda ao enviar uma tag `v*`: confere se ela corresponde à versão do projeto, roda os testes, publica as duas formas, cria o instalador com o `vpk` e monta um **rascunho** de release com tudo.
+- `.github/workflows/release.yml` roda ao enviar uma tag `v*`: confere se ela corresponde à versão do projeto, roda os testes, publica as duas formas, cria o instalador com o `vpk` e monta um **rascunho** de release com tudo e um `.sha256` para cada download.
 - Os arquivos `.nupkg`, `RELEASES` e `releases.win.json` da release são lidos pela atualização: não os apague nem renomeie.
 
 Para lançar uma versão:
@@ -91,7 +91,7 @@ Para lançar uma versão:
 
 - `site/` é a landing page, sem framework nem build. `.github/workflows/pages.yml` a publica no GitHub Pages quando a pasta muda na `master`.
 - As fontes em `site/assets/fonts` são subconjuntos em WOFF2 das de `DearNotes/Fonts`, com as licenças ao lado.
-- A versão aparece na chamada final e nos comandos da dúvida sobre o aviso do Windows: atualize-a a cada release.
+- A versão aparece na chamada final e na dúvida sobre qual arquivo baixar: atualize-a a cada release.
 - Os recursos descritos no site devem seguir o README.
 
 ## Testes
