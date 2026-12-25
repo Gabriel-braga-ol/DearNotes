@@ -25,7 +25,18 @@ Aplicativo de notas para Windows, feito em **C# com WPF (.NET 10)**, com salvame
 - Backup protegido por senha, que pode ser restaurado em outro computador.
 - Confirmação antes de excluir e aviso quando não é possível salvar.
 
-## Como executar
+## Baixar
+
+Para Windows de 64 bits (x64), sem precisar instalar o .NET:
+
+1. Baixe o `DearNotes-<versão>-win-x64.exe` na [página de releases](https://github.com/Gabriel-braga-ol/SideNotes/releases/latest).
+2. Coloque-o em uma pasta de sua preferência e abra. Não há instalador.
+
+O executável ainda não é assinado, então o Windows pode mostrar um aviso do SmartScreen. Para conferir o arquivo antes de abrir, compare o resultado de `Get-FileHash` com o `.sha256` da mesma release.
+
+Para atualizar, feche o aplicativo e troque o executável; as notas ficam em outra pasta e são mantidas.
+
+## Executar pelo código
 
 ### Requisitos
 
@@ -115,8 +126,13 @@ Tudo fica no seu computador, em `%LocalAppData%\DearNotes`:
 
 ## Próximas etapas
 
-- [ ] Preparar a distribuição pública: publicação `self-contained`, instalador com atualização e executável assinado.
+- [ ] Criar um instalador com atualização.
+- [ ] Assinar o executável.
 - [ ] Avaliar a troca do `notes.json` por SQLite quando surgirem histórico de versões, anexos, busca em grande volume ou sincronização, sem perder a criptografia.
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE). As fontes embutidas seguem a SIL Open Font License 1.1, com o texto de cada uma em [`DearNotes/Fonts`](DearNotes/Fonts).
 
 ## Autor
 

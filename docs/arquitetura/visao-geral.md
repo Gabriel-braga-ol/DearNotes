@@ -64,6 +64,18 @@ O aplicativo não tem pacotes externos. A única dependência externa é o xUnit
 - `.gitattributes` normaliza o fim de linha entre o índice e a cópia de trabalho no Windows.
 - `.github/workflows/ci.yml` roda restauração, formatação, build e testes em `windows-latest` a cada push e pull request.
 
+## Release
+
+- A versão fica só em `Version`, no `DearNotes.csproj`, e segue o versionamento semântico.
+- `Properties/PublishProfiles/win-x64.pubxml` gera um executável único com o .NET incluído, em `artifacts/publish/` (fora do Git). O WPF não aceita trimming, por isso o arquivo tem cerca de 65 MB.
+- `.github/workflows/release.yml` roda ao enviar uma tag `v*`: confere se ela corresponde à versão do projeto, roda os testes, publica o executável e cria um **rascunho** de release com ele e o `.sha256`.
+
+Para lançar uma versão:
+
+1. Altere `Version` em uma branch e mescle na `master`.
+2. Na `master` atualizada, crie e envie a tag: `git tag v1.0.0` e `git push origin v1.0.0`.
+3. Baixe o executável do rascunho, teste, revise o texto e publique a release no GitHub.
+
 ## Testes
 
 - Cada arquivo de `DearNotes.Tests` leva o nome da classe ou do recurso que cobre: geometria, stores, criptografia, autosave, regras da checklist, ViewModels, fontes e ícone.
