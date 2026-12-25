@@ -29,7 +29,7 @@ Aplicativo de notas para Windows, feito em **C# com WPF (.NET 10)**, com salvame
 
 Para Windows de 64 bits (x64), sem precisar instalar o .NET:
 
-1. Baixe o `DearNotes-<versão>-win-x64.exe` na [página de releases](https://github.com/Gabriel-braga-ol/SideNotes/releases/latest).
+1. Baixe o `DearNotes-<versão>-win-x64.exe` na [página de releases](https://github.com/Gabriel-braga-ol/DearNotes/releases/latest).
 2. Coloque-o em uma pasta de sua preferência e abra. Não há instalador.
 
 O executável ainda não é assinado, então o Windows pode mostrar um aviso do SmartScreen. Para conferir o arquivo antes de abrir, compare o resultado de `Get-FileHash` com o `.sha256` da mesma release.
