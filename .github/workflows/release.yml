@@ -62,6 +62,9 @@ jobs:
           dotnet tool restore
           dotnet vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:GH_TOKEN --outputDir .\artifacts\velopack
           dotnet vpk pack --packId $env:PACKAGE_ID --packVersion $env:VERSION --runtime win-x64 --packDir .\artifacts\instalador --mainExe DearNotes.exe --packTitle DearNotes --packAuthors "Gabriel Braga" --icon .\DearNotes\Assets\app.ico --noPortable --outputDir .\artifacts\velopack
+          $setup = "$env:PACKAGE_ID-win-Setup.exe"
+          $hash = (Get-FileHash ".\artifacts\velopack\$setup" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $setup" | Out-File ".\artifacts\$setup.sha256" -Encoding ascii
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -73,5 +76,5 @@ jobs:
           $ErrorActionPreference = "Stop"
           $PSNativeCommandUseErrorActionPreference = $true
           $name = "DearNotes-$env:VERSION-win-x64.exe"
-          gh release create $env:GITHUB_REF_NAME ".\artifacts\$name" ".\artifacts\$name.sha256" --draft --verify-tag --title "DearNotes $env:VERSION" --generate-notes
+          gh release create $env:GITHUB_REF_NAME ".\artifacts\$name" ".\artifacts\$name.sha256" ".\artifacts\$env:PACKAGE_ID-win-Setup.exe.sha256" --draft --verify-tag --title "DearNotes $env:VERSION" --generate-notes
           dotnet vpk upload github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:GH_TOKEN --outputDir .\artifacts\velopack --tag $env:GITHUB_REF_NAME --releaseName "DearNotes $env:VERSION" --merge
