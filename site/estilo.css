@@ -60,8 +60,6 @@ kbd { padding: .1em .42em; border: 1px solid var(--linha); border-bottom-width: 
 .botao { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s, translate .15s; }
 .botao-principal { background: var(--amarelo); box-shadow: inset 0 -2px 0 rgb(122 84 19 / .22); }
 .botao-principal:hover { background: #F8CB49; translate: 0 -1px; }
-.botao-simples { border: 1.5px solid var(--tinta); }
-.botao-simples:hover { background: var(--papel-escuro); }
 .botao-menor { min-height: 44px; padding: 0 18px; border-radius: 12px; font-size: .9375rem; }
 
 /* Menu */
@@ -105,9 +103,6 @@ h1 { font-size: clamp(2.7rem, 7.6vw, 5.25rem); letter-spacing: -.045em; line-hei
 .demo-botao:hover { color: var(--tinta); }
 .demo-botao[hidden] { display: none; }
 .sem-conta { margin: 14px 0 clamp(48px, 7vw, 88px); font-weight: 600; }
-
-.faixa { padding: 15px var(--margem); border-block: 1px solid var(--linha); background: var(--papel-escuro); text-align: center; font-size: .9375rem; text-wrap: balance; }
-.faixa a { font-weight: 600; white-space: nowrap; }
 
 .secao { max-width: 1240px; margin: auto; padding: clamp(72px, 10vw, 136px) var(--margem) 0; }
 .abertura { max-width: 660px; }
