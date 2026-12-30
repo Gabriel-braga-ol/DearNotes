@@ -58,7 +58,7 @@ TextOptions.TextRenderingMode="Grayscale"
 
             <Grid Margin="22,16,22,18">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="28"/>
+                    <RowDefinition Height="30"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
